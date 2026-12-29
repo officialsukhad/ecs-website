@@ -4,7 +4,7 @@
 src/
   app/            Routes, metadata, API endpoints
   applications/   What is inside each window
-  desktop/        Window manager, Dock, menu bar, search, mobile tab bar
+  desktop/        Window manager, Dock, menu bar, Launchpad, Control Center, search, tab bar
   components/     Shared pieces: logo, icons, project covers
   content/        Text and project data
   config/         Site details, app list, server environment

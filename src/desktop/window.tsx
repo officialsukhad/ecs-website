@@ -66,10 +66,11 @@ export function AppWindow({
   active: boolean;
   children: ReactNode;
 }) {
-  const { state, dispatch, closeApp } = useDesktop();
+  const { state, dispatch, openApp, closeApp } = useDesktop();
   const { viewport, compact } = state;
   const { id, rect, minimized } = win;
   const app = apps[id];
+  const inProject = id === 'projects' && Boolean(state.project);
   const outer = useRef<HTMLDivElement>(null);
   const [frame, animate] = useAnimate<HTMLDivElement>();
   const reduceMotion = useReducedMotionConfig();
@@ -200,6 +201,7 @@ export function AppWindow({
         tabIndex={-1}
         inert={minimized}
         data-app={id}
+        data-sidebar={Boolean(app.sidebar)}
         data-active={active}
         data-mode={win.mode}
         data-minimized={minimized}
@@ -210,7 +212,7 @@ export function AppWindow({
       >
         <motion.div
           className="size-full"
-          initial={{ opacity: 0, scale: 0.94, y: 14 }}
+          initial={{ opacity: 0, scale: 0.92, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.16, ease: 'easeIn' } }}
           transition={{ type: 'spring', duration: 0.42, bounce: 0.14, opacity: { duration: 0.16 } }}
@@ -224,15 +226,15 @@ export function AppWindow({
                   dispatch({ type: 'toggleMaximize', id });
               }}
             >
-              <div className="traffic-group -ml-1 flex compact:hidden">
+              <div className="traffic-group -ml-0.5 flex compact:hidden">
                 <button
                   type="button"
                   className="traffic"
                   aria-label={`Close ${app.name}`}
                   onClick={() => closeApp(id)}
                 >
-                  <span style={{ '--dot': '#ee6f5b' } as CSSProperties}>
-                    <X size={9} strokeWidth={3.4} />
+                  <span style={{ '--dot': '#ff5f57' } as CSSProperties}>
+                    <X size={8} strokeWidth={3.6} />
                   </span>
                 </button>
                 <button
@@ -241,8 +243,8 @@ export function AppWindow({
                   aria-label={`Minimize ${app.name}`}
                   onClick={() => dispatch({ type: 'minimize', id })}
                 >
-                  <span style={{ '--dot': '#f3b13f' } as CSSProperties}>
-                    <Minus size={9} strokeWidth={3.4} />
+                  <span style={{ '--dot': '#febc2e' } as CSSProperties}>
+                    <Minus size={8} strokeWidth={3.6} />
                   </span>
                 </button>
                 <button
@@ -251,23 +253,30 @@ export function AppWindow({
                   aria-label={`${win.mode === 'maximized' ? 'Restore' : 'Maximize'} ${app.name}`}
                   onClick={() => dispatch({ type: 'toggleMaximize', id })}
                 >
-                  <span style={{ '--dot': '#76b352' } as CSSProperties}>
-                    <Plus size={9} strokeWidth={3.4} />
+                  <span style={{ '--dot': '#28c840' } as CSSProperties}>
+                    <Plus size={8} strokeWidth={3.6} />
                   </span>
                 </button>
               </div>
               <button
                 type="button"
-                className="hidden h-11 items-center gap-0.5 rounded-lg pr-3 pl-1 font-semibold text-lake compact:flex"
+                className="hidden h-11 items-center gap-0.5 rounded-lg pr-3 pl-1 font-semibold text-link compact:flex"
                 onClick={() => closeApp(id)}
               >
                 <ChevronLeft size={22} aria-hidden="true" />
                 Home
               </button>
-              <h2
-                id={`${id}-title`}
-                className="pointer-events-none absolute inset-x-28 truncate text-center text-[0.9375rem] font-semibold text-ink compact:inset-x-24 compact:text-[1.0625rem]"
-              >
+              {inProject ? (
+                <button
+                  type="button"
+                  className="toolbar-back compact:hidden"
+                  aria-label="All projects"
+                  onClick={() => openApp('projects', { project: null })}
+                >
+                  <ChevronLeft size={19} />
+                </button>
+              ) : null}
+              <h2 id={`${id}-title`} className="window-title" data-back={inProject || undefined}>
                 {app.title}
               </h2>
             </header>

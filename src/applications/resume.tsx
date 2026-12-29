@@ -35,10 +35,10 @@ export function Resume() {
         </div>
       </div>
       <div className="scroll-area flex-1 bg-surface-3 @2xl/window:p-8 print:p-0!">
-        <article className="mx-auto max-w-[680px] print:max-w-none print:p-0! bg-white p-7 text-[#17211f] @2xl/window:rounded-sm @2xl/window:p-12 @2xl/window:shadow-[0_4px_24px_rgb(var(--shadow)/0.2)]">
-          <header className="border-b-2 border-[#17627a] pb-5">
+        <article className="mx-auto max-w-[680px] print:max-w-none print:p-0! bg-white p-7 text-[#1d1d1f] @2xl/window:rounded-sm @2xl/window:p-12 @2xl/window:shadow-[0_4px_24px_rgb(var(--shadow)/0.2)]">
+          <header className="border-b-2 border-[#0063cc] pb-5">
             <h3 className="text-3xl font-bold">{site.name}</h3>
-            <p className="mt-1 text-lg text-[#44524f]">
+            <p className="mt-1 text-lg text-[#4b4b50]">
               {profile.roles.map((role, index) => (index ? role.toLowerCase() : role)).join(', ')}
             </p>
             <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
@@ -48,28 +48,28 @@ export function Resume() {
                 [site.github, 'github.com/officialsukhad'],
                 [site.linkedin, 'linkedin.com/in/sukhadsahay'],
               ].map(([href, label]) => (
-                <a key={href} href={href} className="text-[#17627a] underline underline-offset-2">
+                <a key={href} href={href} className="text-[#0063cc] underline underline-offset-2">
                   {label}
                 </a>
               ))}
             </p>
           </header>
           <section className="mt-6">
-            <h4 className="text-lg font-bold text-[#17627a]">Summary</h4>
+            <h4 className="text-lg font-bold text-[#0063cc]">Summary</h4>
             <p className="mt-2">{profile.intro[0]}</p>
           </section>
           <section className="mt-6">
-            <h4 className="text-lg font-bold text-[#17627a]">Experience</h4>
+            <h4 className="text-lg font-bold text-[#0063cc]">Experience</h4>
             {experience.map((role) => (
               <div key={role.id} className="mt-3 break-inside-avoid">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                   <h5 className="font-bold">
                     {role.title}
-                    <span className="font-normal text-[#44524f]">, {role.context.toLowerCase()}</span>
+                    <span className="font-normal text-[#4b4b50]">, {role.context.toLowerCase()}</span>
                   </h5>
-                  <span className="text-sm text-[#44524f]">{role.period}</span>
+                  <span className="text-sm text-[#4b4b50]">{role.period}</span>
                 </div>
-                <ul className="mt-1.5 list-disc space-y-1 pl-5 marker:text-[#17627a]">
+                <ul className="mt-1.5 list-disc space-y-1 pl-5 marker:text-[#0063cc]">
                   {role.responsibilities.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
@@ -78,17 +78,17 @@ export function Resume() {
             ))}
           </section>
           <section className="mt-6">
-            <h4 className="text-lg font-bold text-[#17627a]">Projects</h4>
+            <h4 className="text-lg font-bold text-[#0063cc]">Projects</h4>
             {selected.map((project) => (
               <div key={project.slug} className="mt-3 break-inside-avoid">
                 <h5 className="font-bold">{project.name}</h5>
                 <p>{project.tagline}</p>
-                <p className="text-sm text-[#44524f]">{project.technologies.join(', ')}</p>
+                <p className="text-sm text-[#4b4b50]">{project.technologies.join(', ')}</p>
               </div>
             ))}
           </section>
           <section className="mt-6">
-            <h4 className="text-lg font-bold text-[#17627a]">Skills</h4>
+            <h4 className="text-lg font-bold text-[#0063cc]">Skills</h4>
             <dl className="mt-2 space-y-1.5">
               {skillGroups.map((group) => (
                 <div key={group.id}>

@@ -1,13 +1,15 @@
 # sukhad.online
 
-The portfolio of [Sukhad Sahay](https://www.sukhad.online), built as a small desktop operating system for the browser. Every section is an app: it opens in a window you can drag, resize, minimise and stack. On a phone the same apps become full-screen pages behind a tab bar.
+The portfolio of [Sukhad Sahay](https://www.sukhad.online), built as a macOS-style desktop in the browser. Every section is an app: it opens in a window you can drag, resize, minimise and stack. On a phone the same apps become full-screen pages behind a tab bar.
 
 ## Screenshots
 
-|                                                     |                                                                      |
-| --------------------------------------------------- | -------------------------------------------------------------------- |
-| ![Desktop by day](docs/screenshots/desktop-day.jpg) | ![Desktop by night](docs/screenshots/desktop-night.jpg)              |
-| ![Projects app](docs/screenshots/projects.jpg)      | ![Mobile home, projects and experience](docs/screenshots/mobile.jpg) |
+|                                                     |                                                         |
+| --------------------------------------------------- | ------------------------------------------------------- |
+| ![Desktop by day](docs/screenshots/desktop-day.jpg) | ![Desktop by night](docs/screenshots/desktop-night.jpg) |
+| ![Projects app](docs/screenshots/projects.jpg)      | ![Launchpad](docs/screenshots/launchpad.jpg)            |
+
+![On a phone: home, projects and experience](docs/screenshots/mobile.jpg)
 
 ## What is in it
 
@@ -15,7 +17,7 @@ The portfolio of [Sukhad Sahay](https://www.sukhad.online), built as a small des
 - **Window manager:** drag, eight-way resize, edge snapping, maximise, minimise to the Dock, stacking, and a limit of four visible windows. Everything also works from the keyboard and the Window menu.
 - **Search:** <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> finds apps, projects and actions.
 - **Live data:** public GitHub repositories and activity, cached on the server with a saved copy for outages.
-- **Day and night:** two versions of an original rendered landscape, following the system theme until the visitor chooses.
+- **System details:** Launchpad, a Control Center, desktop widgets, a right-click menu, and light and dark appearances with two original wallpapers.
 
 ## Technology
 
@@ -146,4 +148,4 @@ AWS access uses short-lived OIDC tokens, so no AWS keys are stored in GitHub. Th
 
 ## Credits
 
-Wallpapers, icons, logo and project art are original to this repository; the wallpaper renderer is in [`tools/wallpaper`](tools/wallpaper). [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) are used under the SIL Open Font License. Interface icons are from [Lucide](https://lucide.dev) (ISC). This is an independent project and is not affiliated with Apple.
+Wallpapers, icons, logo and project art are original to this repository; the programs that draw the wallpapers are in [`tools/wallpaper`](tools/wallpaper). On a Mac the site uses the system font; elsewhere it uses [Inter](https://github.com/rsms/inter) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), bundled under the SIL Open Font License. Interface icons are from [Lucide](https://lucide.dev) (ISC). This is an independent project and is not affiliated with Apple.

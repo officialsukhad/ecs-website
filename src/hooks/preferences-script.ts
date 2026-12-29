@@ -5,6 +5,7 @@
 export const preferencesScript = `(function(){var d=document.documentElement;try{
 var t=localStorage.getItem('theme'),m=localStorage.getItem('motion');
 d.dataset.theme=t==='day'||t==='night'?t:matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';
+if(localStorage.getItem('wallpaper')==='terraces')d.dataset.wallpaper='terraces';
 if(m==='reduced')d.dataset.motion='reduced';
 if(location.pathname!=='/'||sessionStorage.getItem('welcomed'))d.dataset.welcome='skip';
 sessionStorage.setItem('welcomed','1');

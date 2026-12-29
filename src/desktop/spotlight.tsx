@@ -68,7 +68,7 @@ function SpotlightPanel({ onClose }: { onClose: () => void }) {
     })),
     {
       id: 'theme',
-      label: resolvedTheme === 'night' ? 'Switch to day' : 'Switch to night',
+      label: resolvedTheme === 'night' ? 'Use light appearance' : 'Use dark appearance',
       kind: 'Action',
       keywords: 'theme appearance dark light mode',
       icon: (
@@ -178,7 +178,7 @@ function SpotlightPanel({ onClose }: { onClose: () => void }) {
               aria-selected={index === current}
               className={cn(
                 'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-3 py-1.5',
-                index === current && 'bg-lake text-on-lake',
+                index === current && 'bg-accent text-on-accent',
               )}
               onPointerMove={() => index !== current && setSelected(index)}
               onClick={() => choose(result)}

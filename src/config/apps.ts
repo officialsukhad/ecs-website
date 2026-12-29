@@ -6,8 +6,8 @@ export const APP_IDS = [
   'skills',
   'github',
   'terminal',
-  'resume',
   'contact',
+  'resume',
   'settings',
 ] as const;
 
@@ -22,6 +22,8 @@ export interface AppDefinition {
   /** Preferred window size; the window manager shrinks it to fit the viewport. */
   size: { w: number; h: number };
   minSize: { w: number; h: number };
+  /** The window has a sidebar that runs its full height. */
+  sidebar?: boolean;
   /** Shown in the bottom bar on small screens. */
   mobilePrimary?: boolean;
   /** System apps live in the menu bar and Dock, not on the desktop or in the sitemap. */
@@ -35,6 +37,7 @@ const definitions: Record<AppId, Omit<AppDefinition, 'id'>> = {
     description:
       'Who Sukhad Sahay is: a software developer and competitive programmer with hands-on Linux and Minecraft server administration experience.',
     size: { w: 860, h: 580 },
+    sidebar: true,
     minSize: { w: 420, h: 320 },
     mobilePrimary: true,
   },
@@ -44,6 +47,7 @@ const definitions: Record<AppId, Omit<AppDefinition, 'id'>> = {
     description:
       'Projects by Sukhad Sahay, including SafeZone, a community safety platform built with Next.js, PostGIS and MapLibre.',
     size: { w: 1000, h: 640 },
+    sidebar: true,
     minSize: { w: 460, h: 360 },
     mobilePrimary: true,
   },
@@ -53,6 +57,7 @@ const definitions: Record<AppId, Omit<AppDefinition, 'id'>> = {
     description:
       'Independent software development, Minecraft server administration and game-server hosting experience of Sukhad Sahay.',
     size: { w: 900, h: 580 },
+    sidebar: true,
     minSize: { w: 440, h: 340 },
   },
   skills: {
@@ -61,6 +66,7 @@ const definitions: Record<AppId, Omit<AppDefinition, 'id'>> = {
     description:
       'The languages, web technologies, infrastructure and networking tools Sukhad Sahay works with, linked to where each was used.',
     size: { w: 900, h: 600 },
+    sidebar: true,
     minSize: { w: 440, h: 340 },
   },
   github: {
@@ -68,13 +74,14 @@ const definitions: Record<AppId, Omit<AppDefinition, 'id'>> = {
     title: 'GitHub',
     description: 'Public repositories, languages and recent activity from github.com/officialsukhad.',
     size: { w: 920, h: 620 },
+    sidebar: true,
     minSize: { w: 440, h: 340 },
   },
   terminal: {
     name: 'Terminal',
     title: 'Terminal',
     description: 'An interactive terminal for exploring the portfolio of Sukhad Sahay by command.',
-    size: { w: 760, h: 480 },
+    size: { w: 680, h: 440 },
     minSize: { w: 400, h: 260 },
   },
   resume: {
@@ -90,14 +97,16 @@ const definitions: Record<AppId, Omit<AppDefinition, 'id'>> = {
     title: 'Contact',
     description: 'Get in touch with Sukhad Sahay by email, GitHub or LinkedIn.',
     size: { w: 820, h: 560 },
+    sidebar: true,
     minSize: { w: 420, h: 360 },
     mobilePrimary: true,
   },
   settings: {
     name: 'Settings',
     title: 'Settings',
-    description: 'Appearance and motion settings for this site.',
-    size: { w: 640, h: 520 },
+    description: 'Appearance, wallpaper and motion settings for this site.',
+    size: { w: 740, h: 540 },
+    sidebar: true,
     minSize: { w: 400, h: 340 },
     system: true,
   },

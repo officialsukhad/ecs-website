@@ -26,8 +26,13 @@ function CopyEmail() {
   }
   return (
     <>
-      <button type="button" className="icon-button !size-10" aria-label="Copy email address" onClick={copy}>
-        {state === 'copied' ? <Check size={18} className="text-moss" /> : <Copy size={17} />}
+      <button
+        type="button"
+        className="icon-button !size-7 compact:!size-11"
+        aria-label="Copy email address"
+        onClick={copy}
+      >
+        {state === 'copied' ? <Check size={18} className="text-green" /> : <Copy size={17} />}
       </button>
       <span role="status" className="sr-only">
         {state === 'copied'
@@ -98,7 +103,7 @@ function ContactForm() {
     return (
       <div role="status" className="grid h-full min-h-64 place-items-center text-center">
         <div>
-          <span className="mx-auto grid size-14 place-items-center rounded-full bg-moss-soft text-moss">
+          <span className="mx-auto grid size-14 place-items-center rounded-full bg-green-soft text-green">
             <Check size={28} aria-hidden="true" />
           </span>
           <h3 className="mt-4 text-xl font-bold">Message sent</h3>
@@ -179,7 +184,7 @@ function ContactForm() {
 
 function MailInstead() {
   return (
-    <div className="grid justify-items-start gap-4 @3xl/window:h-full @3xl/window:content-center">
+    <div className="grid justify-items-start gap-4 @min-[44rem]/window:h-full @min-[44rem]/window:content-center">
       <h3 className="text-2xl font-bold">Email is the best way to reach me</h3>
       <p className="max-w-[46ch] text-base text-ink-2">
         Tell me about a project, a question or an idea. This opens a new message in your own email app.
@@ -195,62 +200,66 @@ function MailInstead() {
 export function Contact() {
   const { data, loading } = useContactStatus();
   return (
-    <div className="scroll-area flex h-full flex-col @3xl/window:flex-row">
-      <aside className="sidebar flex-none p-6 @max-3xl/window:border-r-0 @max-3xl/window:border-b @max-3xl/window:border-line @3xl/window:w-72">
-        <h3 className="text-xl font-bold">Let’s talk</h3>
-        <p className="mt-2 text-ink-2">
-          I’m happy to hear about software projects, open source, and anything involving servers.
-        </p>
-        <ul className="mt-6 space-y-2">
-          <li className="flex items-center gap-1">
-            <a
-              href={`mailto:${site.email}`}
-              className="flex min-h-10 flex-1 items-center gap-3 font-semibold hover:text-lake"
-            >
-              <Mail size={19} aria-hidden="true" />
-              {site.email}
-            </a>
-            <CopyEmail />
-          </li>
-          <li>
-            <a
-              href={site.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex min-h-10 items-center gap-3 font-semibold hover:text-lake"
-            >
-              <GitHubMark className="size-[19px]" />
-              {site.handle}
-              <span className="sr-only">on GitHub</span>
-            </a>
-          </li>
-          <li>
-            <a
-              href={site.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex min-h-10 items-center gap-3 font-semibold hover:text-lake"
-            >
-              <LinkedInMark className="size-[18px]" />
-              sukhadsahay
-              <span className="sr-only">on LinkedIn</span>
-            </a>
-          </li>
-        </ul>
+    <div className="split">
+      <aside className="sidebar">
+        <div className="px-4 pt-1 pb-4 compact:pt-4">
+          <h3 className="text-xl font-bold">Let’s talk</h3>
+          <p className="mt-2 text-ink-2">
+            I’m happy to hear about software projects, open source, and anything involving servers.
+          </p>
+          <ul className="mt-4 space-y-1">
+            <li className="flex items-center gap-1">
+              <a
+                href={`mailto:${site.email}`}
+                className="flex min-h-8 flex-1 items-center gap-2.5 font-medium compact:min-h-11 hover:text-link"
+              >
+                <Mail size={16} aria-hidden="true" />
+                {site.email}
+              </a>
+              <CopyEmail />
+            </li>
+            <li>
+              <a
+                href={site.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-8 items-center gap-2.5 font-medium compact:min-h-11 hover:text-link"
+              >
+                <GitHubMark className="size-4" />
+                {site.handle}
+                <span className="sr-only">on GitHub</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={site.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-8 items-center gap-2.5 font-medium compact:min-h-11 hover:text-link"
+              >
+                <LinkedInMark className="size-[15px]" />
+                sukhadsahay
+                <span className="sr-only">on LinkedIn</span>
+              </a>
+            </li>
+          </ul>
+        </div>
       </aside>
-      <div className="relative flex-1 overflow-x-hidden p-6 @3xl/window:overflow-y-auto @3xl/window:p-8">
-        {data?.enabled ? (
-          <ContactForm />
-        ) : loading && !data ? (
-          <div className="grid gap-4" role="status" aria-label="Loading">
-            <Skeleton className="h-7 w-44" />
-            <Skeleton className="h-10" />
-            <Skeleton className="h-10" />
-            <Skeleton className="h-32" />
-          </div>
-        ) : (
-          <MailInstead />
-        )}
+      <div className="pane">
+        <div className="scroll-area relative h-full overflow-x-hidden px-5 pt-1 pb-6 compact:pt-5">
+          {data?.enabled ? (
+            <ContactForm />
+          ) : loading && !data ? (
+            <div className="grid gap-4" role="status" aria-label="Loading">
+              <Skeleton className="h-7 w-44" />
+              <Skeleton className="h-10" />
+              <Skeleton className="h-10" />
+              <Skeleton className="h-32" />
+            </div>
+          ) : (
+            <MailInstead />
+          )}
+        </div>
       </div>
     </div>
   );

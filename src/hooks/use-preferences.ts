@@ -5,13 +5,16 @@ import { useCallback, useSyncExternalStore } from 'react';
 export type ThemePreference = 'auto' | 'day' | 'night';
 export type MotionPreference = 'system' | 'reduced';
 
+export type WallpaperPreference = 'folds' | 'terraces';
+
 export interface Preferences {
   theme: ThemePreference;
   resolvedTheme: 'day' | 'night';
   motion: MotionPreference;
+  wallpaper: WallpaperPreference;
 }
 
-const SERVER: Preferences = { theme: 'auto', resolvedTheme: 'day', motion: 'system' };
+const SERVER: Preferences = { theme: 'auto', resolvedTheme: 'day', motion: 'system', wallpaper: 'folds' };
 const listeners = new Set<() => void>();
 let current: Preferences | undefined;
 
@@ -44,6 +47,7 @@ function getSnapshot(): Preferences {
       theme,
       resolvedTheme: resolve(theme),
       motion: readStorage('motion') === 'reduced' ? 'reduced' : 'system',
+      wallpaper: readStorage('wallpaper') === 'terraces' ? 'terraces' : 'folds',
     };
   }
   return current;
@@ -55,6 +59,7 @@ function apply(next: Preferences) {
   root.dataset.theme = next.resolvedTheme;
   if (next.motion === 'reduced') root.dataset.motion = 'reduced';
   else delete root.dataset.motion;
+  root.dataset.wallpaper = next.wallpaper;
   current = next;
   listeners.forEach((notify) => notify());
 }
@@ -83,5 +88,9 @@ export function usePreferences() {
     writeStorage('motion', motion);
     apply({ ...getSnapshot(), motion });
   }, []);
-  return { ...preferences, setTheme, setMotion };
+  const setWallpaper = useCallback((wallpaper: WallpaperPreference) => {
+    writeStorage('wallpaper', wallpaper);
+    apply({ ...getSnapshot(), wallpaper });
+  }, []);
+  return { ...preferences, setTheme, setMotion, setWallpaper };
 }

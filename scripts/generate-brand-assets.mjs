@@ -11,8 +11,8 @@ const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined;
 const svg = await readFile('src/app/icon.svg', 'utf8');
 const mark = svg.replace(/<rect width="64" height="64"[^>]*>/, '');
 const dataUrl = async (path, type) => `data:${type};base64,${(await readFile(path)).toString('base64')}`;
-const wallpaper = await dataUrl('public/wallpapers/night-1920.avif', 'image/avif');
-const font = await dataUrl('src/assets/fonts/hanken-grotesk-latin-wght-normal.woff2', 'font/woff2');
+const wallpaper = await dataUrl('public/wallpapers/folds-night-1920.avif', 'image/avif');
+const font = await dataUrl('src/assets/fonts/inter-latin-wght-normal.woff2', 'font/woff2');
 
 const browser = await chromium.launch({ executablePath });
 
@@ -55,9 +55,9 @@ await writeFile('src/app/favicon.ico', Buffer.concat([header, ...images]));
 
 const preview = `
 <style>
-  @font-face { font-family: Hanken; src: url(${font}); font-weight: 100 900 }
-  body { width: 1200px; height: 630px; font-family: Hanken; color: #eef5f5;
-         background: url(${wallpaper}) 50% 62% / cover; }
+  @font-face { font-family: Inter; src: url(${font}); font-weight: 100 900 }
+  body { width: 1200px; height: 630px; font-family: Inter; color: #fff;
+         background: url(${wallpaper}) 50% 40% / cover; }
   main { padding: 74px 80px; }
   h1 { font-size: 104px; line-height: 1; font-weight: 700; letter-spacing: -0.035em; margin-top: 38px }
   p { font-size: 36px; line-height: 1.3; font-weight: 500; margin-top: 20px; color: #c9d8da }

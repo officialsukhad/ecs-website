@@ -16,7 +16,7 @@ export type TileMode = 'maximized' | 'left' | 'right';
 export type ResizeEdge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
 
 /** Must match --menubar-h and --dock-space in styles/desktop.css. */
-export const MENU_BAR_HEIGHT = 32;
+export const MENU_BAR_HEIGHT = 28;
 export const DOCK_SPACE = 92;
 const GAP = 8;
 /** How much of a title bar has to stay on screen so a window can always be grabbed. */

@@ -1,143 +1,177 @@
 import type { ReactNode } from 'react';
 import type { AppId } from '@/config/apps';
 import { cn } from '@/lib/cn';
+import { GitHubMark } from './brand-icons';
 
-/** Original artwork. Each icon is a flat SVG over a CSS gradient, so there are no shared gradient ids. */
-const artwork: Record<AppId, { background: string; art: ReactNode }> = {
+export type IconId = AppId | 'launchpad';
+
+const gear = Array.from({ length: 12 }, (_, tooth) => (
+  <rect
+    key={tooth}
+    x="45.5"
+    y="13"
+    width="9"
+    height="16"
+    rx="2.5"
+    fill="#f6f6f8"
+    transform={`rotate(${tooth * 30} 50 50)`}
+  />
+));
+
+const tiles = [
+  '#ff5f57',
+  '#ff9500',
+  '#ffcc00',
+  '#28c840',
+  '#5ac8fa',
+  '#0a84ff',
+  '#5e5ce6',
+  '#bf5af2',
+  '#ff375f',
+];
+
+/** Original artwork, drawn flat over a CSS gradient so there are no shared gradient ids. */
+const artwork: Record<IconId, { background: string; art: ReactNode }> = {
+  launchpad: {
+    background: 'linear-gradient(#fafafc, #cfd2da)',
+    art: tiles.map((fill, index) => (
+      <rect
+        key={fill}
+        x={20 + (index % 3) * 22}
+        y={20 + Math.floor(index / 3) * 22}
+        width="16"
+        height="16"
+        rx="4.5"
+        fill={fill}
+      />
+    )),
+  },
   about: {
-    background: 'linear-gradient(#a9cf8f, #4e8446)',
+    background: 'linear-gradient(#74c7ff, #1677f0)',
     art: (
       <>
-        <path d="M0 78h22v-8h14v-7h28v7h14v8h22v22H0Z" fill="#2f5a2f" opacity=".45" />
-        <circle cx="50" cy="36" r="15" fill="#fbf7ec" />
-        <path
-          d="M22 82V72a4 4 0 0 1 4-4h6v-6a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v6h6a4 4 0 0 1 4 4v10Z"
-          fill="#fbf7ec"
-        />
+        <circle cx="50" cy="38" r="16" fill="#fff" />
+        <path d="M18 86c0-18 14-27 32-27s32 9 32 27v14H18Z" fill="#fff" />
+        <path d="M18 86c0-18 14-27 32-27 5 0 9.6.7 13.7 2C50 64 43 76 43 100H18Z" fill="#dcebff" />
       </>
     ),
   },
   projects: {
-    background: 'linear-gradient(#5fb0cb, #17627a)',
+    background: 'linear-gradient(#ffffff, #dfe5ee)',
     art: (
       <>
-        <path d="m50 14 20 11.5v23L50 60 30 48.5v-23Z" fill="#fdf9ef" />
-        <path d="m30 25.5 20 11.5v23L30 48.5Z" fill="#c9dfe4" />
-        <path d="m70 25.5-20 11.5v23l20-11.5Z" fill="#9cc3cd" />
-        <path d="m30 49.5 19 11v22l-19 11-19-11v-22Z" fill="#f5ac42" />
-        <path d="m11 60.5 19 11v22l-19-11Z" fill="#d9851c" />
-        <path d="m49 60.5-19 11v22l19-11Z" fill="#b96a0f" />
-        <path d="m70 49.5 19 11v22l-19 11-19-11v-22Z" fill="#fdf9ef" />
-        <path d="m51 60.5 19 11v22l-19-11Z" fill="#c9dfe4" />
-        <path d="m89 60.5-19 11v22l19-11Z" fill="#9cc3cd" />
+        <path d="M16 31a6 6 0 0 1 6-6h17c2 0 3.5.8 4.7 2.3L48 32h30a6 6 0 0 1 6 6v10H16Z" fill="#2b8fe8" />
+        <path d="M24 36h52a3 3 0 0 1 3 3v12H21V39a3 3 0 0 1 3-3Z" fill="#fff" />
+        <path d="M16 46a5 5 0 0 1 5-5h58a5 5 0 0 1 5 5v25a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6Z" fill="#5db8ff" />
+        <path d="M16 46a5 5 0 0 1 5-5h58a5 5 0 0 1 5 5v2H16Z" fill="#8fd0ff" />
       </>
     ),
   },
   experience: {
-    background: 'linear-gradient(#f3dcb4, #dba45a)',
+    background: 'linear-gradient(#ffb64d, #f2701d)',
     art: (
       <>
-        <path d="M0 84h100v16H0Z" fill="#6d3f1d" />
-        <path d="M0 68h78a4 4 0 0 1 4 4v12H0Z" fill="#92592a" />
-        <path d="M0 52h58a4 4 0 0 1 4 4v12H0Z" fill="#b5773a" />
-        <path d="M0 36h36a4 4 0 0 1 4 4v12H0Z" fill="#cf9651" />
-        <path d="M24 12v24" stroke="#4b2a12" strokeWidth="4" strokeLinecap="round" />
-        <path d="M26 12h21l-6 7 6 7H26Z" fill="#17627a" />
+        <path
+          d="M38 34v-6a5 5 0 0 1 5-5h14a5 5 0 0 1 5 5v6"
+          fill="none"
+          stroke="#fff"
+          strokeWidth="6"
+          strokeLinejoin="round"
+        />
+        <rect x="17" y="33" width="66" height="45" rx="8" fill="#fff" />
+        <path d="M17 41a8 8 0 0 1 8-8h50a8 8 0 0 1 8 8v8c-10 5-21 8-33 8s-23-3-33-8Z" fill="#ffe6cd" />
+        <rect x="44" y="50" width="12" height="13" rx="3.5" fill="#f2701d" />
       </>
     ),
   },
   skills: {
-    background: 'linear-gradient(#35616e, #143039)',
+    background: 'linear-gradient(#a183ff, #5135d6)',
     art: (
-      <>
-        <rect x="19" y="19" width="28" height="28" rx="7" fill="#f5ac42" />
-        <circle cx="67" cy="33" r="14" fill="#8ccbe0" />
-        <path d="M33 53.5 48 81H18Z" fill="#a9cf8f" stroke="#a9cf8f" strokeWidth="4" strokeLinejoin="round" />
-        <path d="M61 53h12v8h8v12h-8v8H61v-8h-8V61h8Z" fill="#fbf7ec" />
-      </>
+      <path
+        d="M33 33 17 50l16 17M67 33l16 17-16 17M57 25 43 75"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="7.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     ),
   },
   github: {
-    background: 'linear-gradient(#4a5568, #1c2431)',
+    background: 'linear-gradient(#3b3f46, #111316)',
     art: (
-      <>
-        <path
-          d="M32 30v40M32 58c0-14 36-8 36-24"
-          fill="none"
-          stroke="#dfe7ee"
-          strokeWidth="7"
-          strokeLinecap="round"
-        />
-        <circle cx="32" cy="26" r="9.5" fill="#dfe7ee" />
-        <circle cx="32" cy="74" r="9.5" fill="#dfe7ee" />
-        <circle cx="68" cy="30" r="9.5" fill="#a9cf8f" />
-      </>
+      <g color="#fff" transform="translate(18 18)">
+        <svg width="64" height="64">
+          <GitHubMark />
+        </svg>
+      </g>
     ),
   },
   terminal: {
-    background: 'linear-gradient(#26363c, #0b1214)',
+    background: 'linear-gradient(#e6e7ea, #a9acb3)',
     art: (
       <>
+        <rect x="7" y="7" width="86" height="86" rx="16" fill="#1b1c1f" />
         <path
-          d="m22 32 17 15-17 15"
+          d="m22 28 13 11-13 11"
           fill="none"
-          stroke="#e7eeed"
-          strokeWidth="8"
+          stroke="#fff"
+          strokeWidth="6.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <rect x="47" y="57" width="28" height="9" rx="2.5" fill="#f5ac42" />
+        <path d="M42 51h19" stroke="#fff" strokeWidth="6.5" strokeLinecap="round" />
       </>
     ),
   },
   resume: {
-    background: 'linear-gradient(#eef4f4, #b9ccd0)',
+    background: 'linear-gradient(#ffffff, #e4e7ec)',
     art: (
       <>
-        <path d="M28 16h30l16 16v50a4 4 0 0 1-4 4H28a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4Z" fill="#fff" />
-        <path d="M58 16v12a4 4 0 0 0 4 4h12Z" fill="#8ea9b0" />
-        <rect x="32" y="28" width="16" height="16" rx="3" fill="#17627a" />
-        <path d="M32 54h34M32 63h34M32 72h22" stroke="#8ea9b0" strokeWidth="4" strokeLinecap="round" />
+        <rect x="20" y="20" width="22" height="24" rx="4" fill="#1677f0" />
+        <circle cx="31" cy="29" r="4.5" fill="#fff" />
+        <path d="M22.5 44c0-6 3.5-9 8.5-9s8.5 3 8.5 9Z" fill="#fff" />
+        <path d="M50 25h30M50 36h22" stroke="#4b4f57" strokeWidth="5" strokeLinecap="round" />
+        <path d="M22 57h56M22 68h56M22 79h34" stroke="#b9bec8" strokeWidth="5" strokeLinecap="round" />
       </>
     ),
   },
   contact: {
-    background: 'linear-gradient(#ee8d72, #bf4a39)',
+    background: 'linear-gradient(#5fd0ff, #1268ea)',
     art: (
       <>
-        <rect x="17" y="28" width="66" height="46" rx="7" fill="#fff6ec" />
-        <path d="m20 70 22-20h16l22 20" fill="#f0d5c4" />
+        <rect x="14" y="27" width="72" height="48" rx="8" fill="#fff" />
+        <path d="m17 71 24-22h18l24 22a8 8 0 0 1-5 4H22a8 8 0 0 1-5-4Z" fill="#dceaff" />
         <path
-          d="m19 32 27 23a6 6 0 0 0 8 0l27-23"
+          d="m17 32 28 24a8 8 0 0 0 10 0l28-24"
           fill="none"
-          stroke="#bf4a39"
-          strokeWidth="5"
+          stroke="#8fbcf5"
+          strokeWidth="4"
           strokeLinecap="round"
-          strokeLinejoin="round"
         />
       </>
     ),
   },
   settings: {
-    background: 'linear-gradient(#aebdc0, #66797e)',
+    background: 'linear-gradient(#b9bcc4, #6c7079)',
     art: (
       <>
+        {gear}
+        <circle cx="50" cy="50" r="27" fill="#f6f6f8" />
+        <circle cx="50" cy="50" r="19" fill="#7b7f88" />
         <path
-          d="M22 32h56M22 50h56M22 68h56"
-          stroke="#33454a"
-          strokeOpacity=".55"
+          d="M50 50V29M50 50 32 60.5M50 50l18 10.5"
+          stroke="#f6f6f8"
           strokeWidth="6"
           strokeLinecap="round"
         />
-        <circle cx="62" cy="32" r="9" fill="#fff" />
-        <circle cx="36" cy="50" r="9" fill="#f5ac42" />
-        <circle cx="56" cy="68" r="9" fill="#fff" />
+        <circle cx="50" cy="50" r="7" fill="#f6f6f8" />
       </>
     ),
   },
 };
 
-export function AppIcon({ app, className }: { app: AppId; className?: string }) {
+export function AppIcon({ app, className }: { app: IconId; className?: string }) {
   const { background, art } = artwork[app];
   return (
     <span className={cn('app-icon', className)} style={{ background }} aria-hidden="true">

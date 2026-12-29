@@ -1,7 +1,6 @@
 'use client';
 
 import { FileText, FolderGit2, Home, Mail, UserRound, type LucideIcon } from 'lucide-react';
-import { motion } from 'motion/react';
 import { appList, type AppId } from '@/config/apps';
 import { cn } from '@/lib/cn';
 import { AppLink } from './app-link';
@@ -15,18 +14,7 @@ const icons: Partial<Record<AppId, LucideIcon>> = {
 };
 
 const itemClass =
-  'relative flex h-[58px] w-full flex-col items-center justify-center gap-0.5 text-[0.75rem] font-semibold transition-colors';
-
-function Lamp() {
-  return (
-    <motion.span
-      layoutId="tab-lamp"
-      className="absolute top-0 h-[3px] w-8 rounded-b-full bg-lantern"
-      transition={{ type: 'spring', duration: 0.4, bounce: 0.15 }}
-      aria-hidden="true"
-    />
-  );
-}
+  'relative flex h-[58px] w-full flex-col items-center justify-center gap-0.5 text-[0.75rem] font-medium transition-colors';
 
 /** Bottom navigation for small screens. The rest of the apps live on the home screen. */
 export function TabBar() {
@@ -40,14 +28,13 @@ export function TabBar() {
         <li>
           <button
             type="button"
-            className={cn(itemClass, activeId ? 'text-ink-2' : 'text-lake')}
+            className={cn(itemClass, activeId ? 'text-ink-2' : 'text-link')}
             aria-current={activeId ? undefined : 'page'}
             onClick={() => {
               if (activeId) dispatch({ type: 'minimizeAll' });
               else window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           >
-            {activeId ? null : <Lamp />}
             <Home size={22} aria-hidden="true" />
             Home
           </button>
@@ -62,10 +49,9 @@ export function TabBar() {
                 <AppLink
                   app={app.id}
                   project={app.id === 'projects' ? null : undefined}
-                  className={cn(itemClass, current ? 'text-lake' : 'text-ink-2')}
+                  className={cn(itemClass, current ? 'text-link' : 'text-ink-2')}
                   aria-current={current ? 'page' : undefined}
                 >
-                  {current ? <Lamp /> : null}
                   <Icon size={22} aria-hidden="true" />
                   {app.name}
                 </AppLink>
