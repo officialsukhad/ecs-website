@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# build output
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# tests
+coverage/
+test-results/
+playwright-report/
+
+# secrets and local configuration
+.env*
+!.env.example
+
+# misc
+*.log
+*.pem
+.DS_Store
+.vercel
+__pycache__/
