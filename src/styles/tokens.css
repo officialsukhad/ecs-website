@@ -1,0 +1,97 @@
+/* Colours are sampled from the two wallpapers. Lantern amber is reserved for things that are
+   lit: running apps, live status, the monogram. Lake blue handles selection, links and actions. */
+:root {
+  --ink: #17211f;
+  --ink-2: #44524f;
+  --ink-3: #5b6966;
+  --surface: #fbfcfc;
+  --surface-2: #f0f4f3;
+  --surface-3: #e3eae8;
+  --line: rgb(23 45 40 / 0.13);
+  --lake: #17627a;
+  --lake-soft: #d8e9ee;
+  --on-lake: #ffffff;
+  --lantern: #f0a030;
+  --lantern-ink: #7d4700;
+  --lantern-soft: #fdebcf;
+  --moss: #4c7a3a;
+  --moss-soft: #e0ecd8;
+  --danger: #ab2f24;
+  --focus: #0f6f8f;
+
+  --glass: rgb(248 251 250 / 0.62);
+  --glass-strong: rgb(248 251 250 / 0.84);
+  --glass-edge: rgb(255 255 255 / 0.75);
+  --glass-line: rgb(23 45 40 / 0.14);
+  --on-sky: #14211f;
+  --on-sky-2: #2c3d3a;
+  --sky-high: #5f9fbb;
+  --sky-low: #d9cdbb;
+  --shadow: 24 34 30;
+
+  --term-bg: #10191c;
+  --term-ink: #d7e3e2;
+  --term-dim: #8fa3a4;
+  --term-accent: #f3b250;
+  --term-link: #7cc7de;
+  --term-ok: #9ccb84;
+}
+
+/* Paper is always day. */
+@media screen {
+  [data-theme='night'] {
+    --ink: #e7eeed;
+    --ink-2: #b3c2c2;
+    --ink-3: #93a5a6;
+    --surface: #142024;
+    --surface-2: #1b292e;
+    --surface-3: #26373d;
+    --line: rgb(200 228 232 / 0.13);
+    --lake: #7fcbe2;
+    --lake-soft: #1d3e4a;
+    --on-lake: #07222b;
+    --lantern: #f5ac42;
+    --lantern-ink: #f8c274;
+    --lantern-soft: #3d2e18;
+    --moss: #a3cf8c;
+    --moss-soft: #22361f;
+    --danger: #ff9a8c;
+    --focus: #8fd8ee;
+
+    --glass: rgb(18 32 38 / 0.6);
+    --glass-strong: rgb(18 32 38 / 0.86);
+    --glass-edge: rgb(210 238 244 / 0.2);
+    --glass-line: rgb(0 0 0 / 0.4);
+    --on-sky: #eef5f5;
+    --on-sky-2: #c3d3d6;
+    --sky-high: #121a33;
+    --sky-low: #2b566a;
+    --shadow: 0 6 10;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, 'SF Mono', Consolas, monospace;
+
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-lake: var(--lake);
+  --color-lake-soft: var(--lake-soft);
+  --color-on-lake: var(--on-lake);
+  --color-lantern: var(--lantern);
+  --color-lantern-ink: var(--lantern-ink);
+  --color-lantern-soft: var(--lantern-soft);
+  --color-moss: var(--moss);
+  --color-moss-soft: var(--moss-soft);
+  --color-danger: var(--danger);
+  --color-on-sky: var(--on-sky);
+  --color-on-sky-2: var(--on-sky-2);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}

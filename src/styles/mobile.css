@@ -1,0 +1,70 @@
+/* Phones: a scrolling home screen, with the active app covering it. */
+@media (max-width: 767px), (max-height: 499px) {
+  :root {
+    --tabbar-h: calc(58px + env(safe-area-inset-bottom));
+  }
+
+  .window {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    /* The visual viewport height, so the on-screen keyboard never covers an input. */
+    height: calc(var(--visual-h, 100dvh) - var(--tabbar-space, var(--tabbar-h))) !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .window:not([data-active='true']) {
+    visibility: hidden;
+  }
+
+  .window-frame {
+    border-radius: 0;
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none !important;
+  }
+
+  .window-body {
+    background: var(--surface);
+  }
+
+  .titlebar {
+    height: calc(52px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 6px 0;
+    touch-action: auto;
+  }
+
+  .resize-handle {
+    display: none;
+  }
+
+  .button {
+    min-height: 44px;
+  }
+
+  .sidebar-item {
+    min-height: 44px;
+  }
+
+  html[data-keyboard='open'] {
+    --tabbar-space: 0px;
+  }
+
+  html[data-keyboard='open'] .tabbar {
+    display: none;
+  }
+}
+
+/* Home-screen sections ease in as they scroll up, where the browser supports it. */
+@supports (animation-timeline: view()) {
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    html:not([data-motion='reduced']) .reveal {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}

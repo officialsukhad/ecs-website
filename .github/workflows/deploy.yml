@@ -1,0 +1,101 @@
+name: Deploy
+
+# staging branch -> staging service, main branch -> production service.
+# Each target stays off until its repository variable is "true". See docs/deployment.md.
+
+on:
+  push:
+    branches: [staging, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Checks
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy to ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    needs: checks
+    if: >-
+      (github.ref == 'refs/heads/staging' && vars.DEPLOY_STAGING_ENABLED == 'true') ||
+      (github.ref == 'refs/heads/main' && vars.DEPLOY_PRODUCTION_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+      url: ${{ vars.SITE_URL }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      DEPLOY_ENVIRONMENT: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Sign in to AWS with a short-lived token
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Sign in to ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@15fdc3795efecc68a4aa05050ee88d5461c1e549 # v2.2.1
+
+      - name: Name the image
+        id: image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+        run: echo "uri=$REGISTRY/$REPOSITORY:$DEPLOY_ENVIRONMENT-$GITHUB_SHA-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: ${{ steps.image.outputs.uri }}
+          build-args: COMMIT_SHA=${{ github.sha }}
+          cache-from: type=gha
+
+      - name: Render the task definition
+        env:
+          IMAGE: ${{ steps.image.outputs.uri }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          ECS_EXECUTION_ROLE_ARN: ${{ vars.ECS_EXECUTION_ROLE_ARN }}
+          LOG_GROUP: ${{ vars.LOG_GROUP }}
+          APP_SECRET_ARN: ${{ vars.APP_SECRET_ARN }}
+          RESEND_FROM_EMAIL: ${{ vars.RESEND_FROM_EMAIL }}
+          CONTACT_TO_EMAIL: ${{ vars.CONTACT_TO_EMAIL }}
+        run: node infra/ecs/render-task-definition.mjs "$DEPLOY_ENVIRONMENT" > "$RUNNER_TEMP/task-definition.json"
+
+      - name: Update the ECS service
+        uses: aws-actions/amazon-ecs-deploy-task-definition@9063232df05ea8445e5f7a43715a5e9b8a5cfa9f # v2.6.5
+        with:
+          task-definition: ${{ runner.temp }}/task-definition.json
+          cluster: ${{ vars.ECS_CLUSTER }}
+          service: ${{ vars.ECS_SERVICE }}
+          wait-for-service-stability: true
+
+      # A service that rolled back is also "stable", so ask the site itself which commit it runs.
+      - name: Confirm the new version is live
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          for _ in $(seq 12); do
+            live=$(curl --silent --fail --max-time 10 "$SITE_URL/api/health" | jq --raw-output .commit) || live=unreachable
+            [ "$live" = "${GITHUB_SHA:0:7}" ] && echo "Live: $live" && exit 0
+            sleep 10
+          done
+          echo "::error::Expected ${GITHUB_SHA:0:7} at $SITE_URL but found $live. ECS may have rolled back; check the service events."
+          exit 1

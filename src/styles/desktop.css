@@ -1,0 +1,629 @@
+:root {
+  /* geometry.ts mirrors these two. */
+  --menubar-h: 32px;
+  --dock-space: 92px;
+}
+
+/* ---------- Wallpaper ---------- */
+
+.wallpaper {
+  position: fixed;
+  inset: -12px;
+  z-index: 0;
+  background: linear-gradient(var(--sky-high), var(--sky-low) 62%);
+  overflow: hidden;
+}
+
+.wallpaper-image {
+  position: absolute;
+  inset: 0;
+  background-position: 50% 60%;
+  background-size: cover;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out-soft);
+}
+
+[data-theme='day'] .wallpaper-day,
+[data-theme='night'] .wallpaper-night {
+  opacity: 1;
+}
+
+/* Only the wallpaper in use is downloaded. The other one is fetched when the theme first changes. */
+[data-theme='day'] .wallpaper-day,
+[data-both-wallpapers] .wallpaper-day {
+  background-image: url('/wallpapers/day-1920.avif');
+}
+
+[data-theme='night'] .wallpaper-night,
+[data-both-wallpapers] .wallpaper-night {
+  background-image: url('/wallpapers/night-1920.avif');
+}
+
+@media (min-width: 1921px), (min-width: 1200px) and (min-resolution: 1.5dppx) {
+  [data-theme='day'] .wallpaper-day,
+  [data-both-wallpapers] .wallpaper-day {
+    background-image: url('/wallpapers/day-2880.avif');
+  }
+
+  [data-theme='night'] .wallpaper-night,
+  [data-both-wallpapers] .wallpaper-night {
+    background-image: url('/wallpapers/night-2880.avif');
+  }
+}
+
+@media (max-aspect-ratio: 4/5) {
+  [data-theme='day'] .wallpaper-day,
+  [data-both-wallpapers] .wallpaper-day {
+    background-image: url('/wallpapers/day-portrait.avif');
+  }
+
+  [data-theme='night'] .wallpaper-night,
+  [data-both-wallpapers] .wallpaper-night {
+    background-image: url('/wallpapers/night-portrait.avif');
+  }
+}
+
+/* A slow band of mist over the water, animated on the compositor only. */
+.wallpaper-mist {
+  position: absolute;
+  left: -30%;
+  top: 48%;
+  width: 160%;
+  height: 26%;
+  opacity: 0.4;
+  background:
+    radial-gradient(38% 60% at 30% 50%, rgb(255 246 232 / 0.55), transparent 70%),
+    radial-gradient(30% 45% at 68% 58%, rgb(255 246 232 / 0.4), transparent 70%);
+  animation: mist 70s ease-in-out infinite alternate;
+}
+
+[data-theme='night'] .wallpaper-mist {
+  opacity: 0.16;
+}
+
+@keyframes mist {
+  from {
+    transform: translate3d(-9%, 0, 0);
+  }
+  to {
+    transform: translate3d(9%, -4%, 0);
+  }
+}
+
+/* ---------- Materials ---------- */
+
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5);
+  backdrop-filter: blur(26px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    inset 0 0 0 0.5px var(--glass-edge),
+    0 0 0 0.5px var(--glass-line),
+    0 10px 34px rgb(var(--shadow) / 0.2);
+}
+
+.glass-strong {
+  background: var(--glass-strong);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    background: var(--surface);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- Windows ---------- */
+
+.window {
+  position: fixed;
+  left: 0;
+  top: 0;
+}
+
+/* Server render and first paint: the same placement as defaultRect() in geometry.ts. */
+.window[data-placement='auto'] {
+  --w: min(var(--pref-w), 100vw - 32px);
+  --h: min(var(--pref-h), 100dvh - var(--menubar-h) - var(--dock-space) - 16px);
+  width: var(--w);
+  height: var(--h);
+  left: calc((100vw - var(--w)) / 2);
+  top: calc(var(--menubar-h) + (100dvh - var(--menubar-h) - var(--dock-space) - var(--h)) / 2);
+}
+
+.window[data-animate='true'] {
+  transition:
+    transform 380ms var(--ease-out-soft),
+    width 380ms var(--ease-out-soft),
+    height 380ms var(--ease-out-soft);
+}
+
+.window[data-minimized='true'] {
+  pointer-events: none;
+}
+
+.window-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(30px) saturate(1.5);
+  backdrop-filter: blur(30px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    0 0 0 0.5px var(--glass-line),
+    0 8px 24px rgb(var(--shadow) / 0.16);
+  transition: box-shadow 260ms ease;
+}
+
+.window[data-active='true'] .window-frame {
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    0 0 0 0.5px var(--glass-line),
+    0 30px 80px rgb(var(--shadow) / 0.42),
+    0 8px 24px rgb(var(--shadow) / 0.2);
+}
+
+.titlebar {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 44px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+
+.window-body {
+  container: window / inline-size;
+  flex: 1;
+  min-height: 0;
+  background: color-mix(in oklab, var(--surface) 92%, transparent);
+}
+
+/* 24px targets around 13px dots. */
+.traffic {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 99px;
+}
+
+.traffic > span {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 99px;
+  color: rgb(30 15 5 / 0.8);
+  background: var(--ink-3);
+  opacity: 0.45;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.22);
+  transition:
+    transform 160ms var(--ease-out-soft),
+    background-color 160ms ease,
+    opacity 160ms ease;
+}
+
+.traffic svg {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.traffic:active > span {
+  transform: scale(0.88);
+}
+
+.window[data-active='true'] .traffic > span,
+.traffic-group:hover .traffic > span,
+.traffic-group:focus-within .traffic > span {
+  background: var(--dot);
+  opacity: 1;
+}
+
+.traffic-group:hover svg,
+.traffic-group:focus-within svg {
+  opacity: 1;
+}
+
+.resize-handle {
+  position: absolute;
+  z-index: 2;
+  touch-action: none;
+}
+
+.snap-preview {
+  position: fixed;
+  left: 0;
+  top: 0;
+  border-radius: 14px;
+  border: 1.5px solid var(--glass-edge);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  animation: fade-in 160ms ease;
+}
+
+/* ---------- Dock ---------- */
+
+.dock-icon {
+  position: relative;
+  display: block;
+  border-radius: 24%;
+}
+
+.dock-icon:active .app-icon {
+  filter: brightness(0.85);
+}
+
+.dock-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  padding: 4px 11px;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  color: var(--ink);
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 140ms ease,
+    transform 200ms var(--ease-out-soft);
+  pointer-events: none;
+}
+
+.dock-icon:hover .dock-label,
+.dock-icon:focus-visible .dock-label {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.app-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 23.5%;
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.28),
+    inset 0 1px 0.5px rgb(255 255 255 / 0.42),
+    0 1px 2px rgb(var(--shadow) / 0.3),
+    0 4px 10px rgb(var(--shadow) / 0.2);
+}
+
+.app-icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The lit dot under a running app. It dims while the app is minimised. */
+.running-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--lantern);
+  box-shadow:
+    0 0 0 0.5px rgb(90 45 0 / 0.5),
+    0 0 7px 1px color-mix(in oklab, var(--lantern) 80%, transparent);
+  transition: opacity 200ms ease;
+}
+
+/* ---------- Controls ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 1px 2px rgb(var(--shadow) / 0.08);
+  transition:
+    transform 180ms var(--ease-out-soft),
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  opacity: 0.6;
+}
+
+.button-primary {
+  color: var(--on-lake);
+  background: var(--lake);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 1px 3px rgb(var(--shadow) / 0.25);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--lake) 88%, var(--ink));
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--ink-2);
+  transition:
+    background-color 140ms ease,
+    transform 180ms var(--ease-out-soft);
+}
+
+.icon-button:hover {
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+}
+
+.icon-button:active {
+  transform: scale(0.92);
+}
+
+.link {
+  color: var(--lake);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--lake) 40%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 140ms ease;
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 0.8125rem;
+  font-weight: 520;
+  color: var(--ink-2);
+  background: var(--surface-3);
+}
+
+.field {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  /* 16px stops iOS from zooming the page on focus. */
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 48%, transparent);
+  transition: box-shadow 140ms ease;
+}
+
+.field:focus {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1.5px var(--focus),
+    0 0 0 3px color-mix(in oklab, var(--focus) 24%, transparent);
+}
+
+.field[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--danger);
+}
+
+.sidebar {
+  background: color-mix(in oklab, var(--surface-2) 80%, transparent);
+  border-right: 1px solid var(--line);
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  text-align: left;
+  font-weight: 520;
+  color: var(--ink-2);
+  transition: background-color 140ms ease;
+}
+
+.sidebar-item:hover {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+
+.sidebar-item[aria-pressed='true'],
+.sidebar-item[aria-selected='true'] {
+  color: var(--on-lake);
+  background: var(--lake);
+}
+
+.scroll-area {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--ink) 28%, transparent) transparent;
+}
+
+.skeleton {
+  border-radius: 8px;
+  background: linear-gradient(100deg, var(--surface-3) 35%, var(--surface-2) 50%, var(--surface-3) 65%) 0 0 /
+    300% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+}
+
+/* ---------- Welcome screen ----------
+   Pure CSS, so it never waits for JavaScript and always gets out of the way. */
+
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  color: #eef5f5;
+  background: linear-gradient(#0e1628, #17323f);
+  animation: welcome-out 520ms ease 1500ms forwards;
+}
+
+[data-welcome='skip'] .welcome:not([data-replay]) {
+  display: none;
+}
+
+.welcome-slab {
+  transform-box: fill-box;
+  animation: slab-in 620ms var(--ease-out-soft) backwards;
+}
+
+.welcome-lamp {
+  animation: lamp-on 420ms ease 820ms backwards;
+}
+
+.welcome-word {
+  animation: fade-in 500ms ease 620ms backwards;
+}
+
+@keyframes slab-in {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--from, -14px), 0, 0);
+  }
+}
+
+@keyframes lamp-on {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes welcome-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome:not([data-replay]) {
+    display: none;
+  }
+}
+
+html[data-motion='reduced'] .welcome:not([data-replay]) {
+  display: none;
+}
+
+@media print {
+  /* Prints the front window as a plain document, which is how the resume becomes a PDF. */
+  @page {
+    margin: 14mm;
+  }
+
+  :root {
+    --term-ink: var(--ink);
+    --term-dim: var(--ink-3);
+    --term-accent: var(--lantern-ink);
+    --term-link: var(--lake);
+    --term-ok: var(--moss);
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+
+  .no-print,
+  .wallpaper,
+  .titlebar,
+  .welcome {
+    display: none !important;
+  }
+
+  .window:not([data-active='true']),
+  body:has(.window[data-active='true']) #home {
+    display: none !important;
+  }
+
+  .window[data-active='true'],
+  .window[data-active='true'] * {
+    position: static !important;
+    overflow: visible !important;
+    transform: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .window[data-active='true'],
+  .window[data-active='true'] :is(.window-frame, .window-body, .scroll-area) {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    background: none !important;
+  }
+}

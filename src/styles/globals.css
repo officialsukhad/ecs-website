@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './desktop.css' layer(components);
+@import './mobile.css' layer(utilities);
+
+/* Small screens, including phones held sideways, get full-screen apps instead of windows.
+   COMPACT_QUERY in hooks/use-viewport.ts must match. */
+@custom-variant compact {
+  @media (max-width: 767px), (max-height: 499px) {
+    @slot;
+  }
+}
+@custom-variant desk (@media (min-width: 768px) and (min-height: 500px));
+@custom-variant short (@media (max-height: 659px));
+@custom-variant night (&:where([data-theme='night'] *));
+
+@layer base {
+  html {
+    background: var(--sky-low);
+    color: var(--ink);
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    font-family: var(--font-sans);
+  }
+
+  html[data-theme='night'] {
+    color-scheme: dark;
+  }
+
+  body {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.018em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--lantern) 45%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
