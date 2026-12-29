@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowUpRight, Moon, Search, Sun } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { AppIcon } from '@/components/icons/app-icon';
 import { GitHubMark, LinkedInMark } from '@/components/icons/brand-icons';
@@ -27,6 +27,7 @@ const glyph = 'grid size-8 place-items-center rounded-lg bg-surface-3 text-ink-2
 
 function SpotlightPanel({ onClose }: { onClose: () => void }) {
   const { openApp } = useDesktop();
+  const present = useIsPresent();
   const { resolvedTheme, setTheme } = usePreferences();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(0);
@@ -39,7 +40,11 @@ function SpotlightPanel({ onClose }: { onClose: () => void }) {
     input.current?.focus();
     return () => {
       // Whatever was chosen may already have taken focus.
-      if (document.activeElement === document.body) previous?.focus?.({ preventScroll: true });
+      if (document.activeElement !== document.body) return;
+      const target = previous?.isConnected
+        ? previous
+        : document.querySelector<HTMLElement>('.window[data-active="true"]');
+      target?.focus({ preventScroll: true });
     };
   }, []);
 
@@ -121,7 +126,7 @@ function SpotlightPanel({ onClose }: { onClose: () => void }) {
     >
       <motion.div
         role="dialog"
-        aria-modal="true"
+        aria-modal={present}
         aria-label="Search"
         className="glass glass-strong w-full max-w-xl overflow-hidden rounded-2xl"
         initial={{ scale: 0.97, y: -8 }}
@@ -203,5 +208,13 @@ function SpotlightPanel({ onClose }: { onClose: () => void }) {
 }
 
 export function Spotlight({ open, onClose }: { open: boolean; onClose: () => void }) {
-  return <AnimatePresence>{open ? <SpotlightPanel onClose={onClose} /> : null}</AnimatePresence>;
+  // Every opening is a new panel. Otherwise reopening during the closing animation would revive the
+  // old one, with its old query and without focus.
+  const [wasOpen, setWasOpen] = useState(open);
+  const [run, setRun] = useState(0);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setRun(run + 1);
+  }
+  return <AnimatePresence>{open ? <SpotlightPanel key={run} onClose={onClose} /> : null}</AnimatePresence>;
 }

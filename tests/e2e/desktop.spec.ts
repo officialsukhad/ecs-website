@@ -166,6 +166,22 @@ test('search finds a project and opens it', async ({ page }) => {
   await expect(page.getByRole('combobox')).toHaveCount(0);
 });
 
+test('search can be reopened while it is still closing', async ({ page }) => {
+  await page.goto('/');
+  // Slow the page down so the closing animation is certain to be interrupted.
+  const session = await page.context().newCDPSession(page);
+  await page.keyboard.press('Control+k');
+  await page.getByRole('combobox').fill('safez');
+  await session.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('combobox')).toHaveCount(1);
+  await expect(page.getByRole('combobox')).toBeFocused();
+  await expect(page.getByRole('combobox')).toHaveValue('');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('combobox')).toHaveCount(0);
+});
+
 test('the theme choice survives a reload', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Switch to night' }).click();

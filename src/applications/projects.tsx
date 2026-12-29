@@ -18,6 +18,7 @@ import { useDesktop } from '@/desktop/desktop-context';
 import { useGitHub } from '@/hooks/use-api';
 import { timeAgo } from '@/lib/date';
 import { cn } from '@/lib/cn';
+import { moveFocus } from '@/lib/focus';
 
 type Filter = ProjectCategory | 'all';
 
@@ -155,7 +156,7 @@ function Detail({ project }: { project: Project }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const url = `${site.github}/${project.repo}`;
 
-  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
+  useEffect(() => moveFocus(heading.current), []);
 
   return (
     <article className="scroll-area h-full">

@@ -5,6 +5,7 @@ import { motion, useAnimate, useReducedMotionConfig } from 'motion/react';
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { apps } from '@/config/apps';
+import { moveFocus } from '@/lib/focus';
 import { useDesktop } from './desktop-context';
 import {
   clampRect,
@@ -120,7 +121,7 @@ export function AppWindow({
     focusedOnce.current = true;
     if (!active || (first && state.nextZ <= 2)) return;
     const element = outer.current;
-    if (element && !element.contains(document.activeElement)) element.focus({ preventScroll: true });
+    if (element && !element.contains(document.activeElement)) moveFocus(element);
     // Only a change of the active window moves focus, not every state update.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
