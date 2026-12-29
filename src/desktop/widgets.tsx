@@ -5,6 +5,7 @@ import { site } from '@/config/site';
 import { profile } from '@/content/profile';
 import { useGitHub, useHealth } from '@/hooks/use-api';
 import { useNow } from '@/hooks/use-now';
+import { Logo } from '@/components/logo';
 import { Skeleton } from '@/components/skeleton';
 import { formatUptime, timeAgo } from '@/lib/date';
 import { cn } from '@/lib/cn';
@@ -13,16 +14,15 @@ import { AppLink } from './app-link';
 function Widget({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
   return (
     <section
-      className={cn('glass h-full min-h-39 rounded-[20px] p-4 text-ink', className)}
+      className={cn('widget glass h-full rounded-[20px] p-4 text-ink desk:min-h-40', className)}
       aria-label={title}
     >
-      {title ? <h2 className="mb-2.5 text-sm font-bold">{title}</h2> : null}
+      {title ? <h2 className="mb-2 text-sm font-semibold text-ink-2">{title}</h2> : null}
       {children}
     </section>
   );
 }
 
-const dayFormat = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
 export function ClockWidget() {
@@ -33,7 +33,7 @@ export function ClockWidget() {
   const hand = (turns: number) => ({ transform: `rotate(${turns * 360}deg)`, transformOrigin: '50px 50px' });
   return (
     <Widget className="grid place-items-center !p-3">
-      <svg viewBox="0 0 100 100" className="size-[102px]" aria-hidden="true">
+      <svg viewBox="0 0 100 100" className="size-full max-h-34" aria-hidden="true">
         <circle cx="50" cy="50" r="48" className="fill-surface" />
         {Array.from({ length: 12 }, (_, i) => (
           <rect
@@ -68,21 +68,89 @@ export function ClockWidget() {
               style={hand(minutes / 60)}
             />
             <g style={hand(seconds / 60)}>
-              <rect x="49.3" y="12" width="1.4" height="48" rx="0.7" className="fill-lantern" />
+              <rect x="49.3" y="12" width="1.4" height="48" rx="0.7" className="fill-orange" />
             </g>
-            <circle cx="50" cy="50" r="3" className="fill-lantern" />
+            <circle cx="50" cy="50" r="3" className="fill-orange" />
           </>
         ) : null}
       </svg>
-      <p className="mt-1.5 min-h-5 text-center text-xs leading-tight font-semibold">
-        {now ? (
-          <time dateTime={now.toISOString()}>
-            <span className="sr-only">{timeFormat.format(now)}, </span>
-            {dayFormat.format(now)}
-          </time>
-        ) : null}
-      </p>
+      {now ? (
+        <time dateTime={now.toISOString()} className="sr-only">
+          {timeFormat.format(now)}
+        </time>
+      ) : null}
     </Widget>
+  );
+}
+
+const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'long' });
+const fullDateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'full' });
+
+/** This month, with today picked out. */
+export function CalendarWidget() {
+  const now = useNow();
+  const year = now?.getFullYear() ?? 0;
+  const month = now?.getMonth() ?? 0;
+  const lead = now ? new Date(year, month, 1).getDay() : 0;
+  const days = now ? new Date(year, month + 1, 0).getDate() : 0;
+  return (
+    <Widget className="!p-3.5">
+      {now ? (
+        <>
+          <time dateTime={now.toISOString().slice(0, 10)} className="sr-only">
+            {fullDateFormat.format(now)}
+          </time>
+          <div aria-hidden="true">
+            <p className="text-[0.6875rem] font-bold text-danger uppercase">{monthFormat.format(now)}</p>
+            <div className="mt-1 grid grid-cols-7 text-center text-[0.625rem] leading-[17px] font-medium tabular-nums">
+              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, index) => (
+                <span key={index} className="font-semibold text-ink-3">
+                  {day}
+                </span>
+              ))}
+              {Array.from({ length: days }, (_, index) => (
+                <span
+                  key={index}
+                  style={index === 0 ? { gridColumnStart: lead + 1 } : undefined}
+                  className={
+                    index + 1 === now.getDate()
+                      ? 'mx-auto size-[17px] rounded-full bg-[#d70015] font-bold text-white'
+                      : undefined
+                  }
+                >
+                  {index + 1}
+                </span>
+              ))}
+            </div>
+          </div>
+        </>
+      ) : null}
+    </Widget>
+  );
+}
+
+/** Who this is, for someone who has just arrived. */
+export function ProfileWidget() {
+  return (
+    <section className="widget glass flex h-full flex-col justify-between gap-4 rounded-[20px] p-4 text-ink desk:min-h-40">
+      <div className="flex items-center gap-3.5">
+        <span className="grid size-14 flex-none place-items-center rounded-full bg-gradient-to-b from-[#74c7ff] to-[#1660d8] text-white">
+          <Logo className="size-9" />
+        </span>
+        <div className="min-w-0">
+          <h1 className="text-xl leading-tight font-bold desk:text-[1.375rem]">{site.name}</h1>
+          <p className="mt-1 leading-snug text-ink-2">{profile.headline}</p>
+        </div>
+      </div>
+      <div className="flex gap-2">
+        <AppLink app="projects" project={null} className="button button-primary flex-1">
+          See my projects
+        </AppLink>
+        <AppLink app="contact" className="button flex-1">
+          Get in touch
+        </AppLink>
+      </div>
+    </section>
   );
 }
 
@@ -92,7 +160,7 @@ export function FocusWidget() {
       <ul className="grid gap-2 text-sm leading-snug">
         {profile.focus.map((item) => (
           <li key={item} className="flex gap-2.5">
-            <span className="mt-[7px] size-1.5 flex-none rounded-full bg-lantern" aria-hidden="true" />
+            <span className="mt-[6px] size-1.5 flex-none rounded-full bg-accent" aria-hidden="true" />
             {item}
           </li>
         ))}
@@ -143,7 +211,7 @@ export function StatusWidget() {
             ))}
           </dl>
           <div className="mt-2.5 flex items-center gap-2 text-sm">
-            <span className={cn('running-dot', !data && 'opacity-30')} aria-hidden="true" />
+            <span className={cn('live-dot', !data && 'opacity-30')} aria-hidden="true" />
             <span className="font-semibold">{data ? 'Healthy' : 'Checking'}</span>
           </div>
         </>

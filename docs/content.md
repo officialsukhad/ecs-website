@@ -35,5 +35,5 @@ Every public repository that is not a fork, except the names in `HIDDEN` in `src
 
 ## Artwork
 
-- Wallpapers: `tools/wallpaper/render.py` draws them and `export.py` creates the sizes the site uses.
+- Wallpapers: `tools/wallpaper/folds.py` draws the default one. `render.py` draws Terraces and `export.py` creates its web sizes.
 - Icons and the social preview: `node scripts/generate-brand-assets.mjs`.

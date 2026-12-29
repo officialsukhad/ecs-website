@@ -21,19 +21,13 @@
 
   .window-frame {
     border-radius: 0;
-    background: var(--surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
     box-shadow: none !important;
-  }
-
-  .window-body {
-    background: var(--surface);
   }
 
   .titlebar {
     height: calc(52px + env(safe-area-inset-top));
     padding: env(safe-area-inset-top) 6px 0;
+    font-size: 1rem;
     touch-action: auto;
   }
 
@@ -41,12 +35,59 @@
     display: none;
   }
 
+  .window-title {
+    inset-inline: 96px;
+    font-size: 1.0625rem;
+  }
+
   .button {
     min-height: 44px;
+    padding: 0 16px;
+    border-radius: 10px;
+    font-size: 1rem;
+  }
+
+  .field {
+    /* 16px stops iOS from zooming the page on focus. */
+    font-size: 1rem;
+    padding: 10px 12px;
+    border-radius: 10px;
+  }
+
+  .tag {
+    height: 26px;
+    font-size: 0.8125rem;
+  }
+
+  /* Portrait phones are too narrow for a sidebar; a phone on its side is wide enough but too short. */
+  .split {
+    flex-direction: column !important;
+    padding-top: 0 !important;
+  }
+
+  .sidebar {
+    width: auto;
+    padding-top: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+
+  .sidebar-list {
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 8px 12px;
+  }
+
+  .pane {
+    padding-top: 0;
   }
 
   .sidebar-item {
     min-height: 44px;
+    padding: 3px 14px;
+    border-radius: 10px;
   }
 
   html[data-keyboard='open'] {

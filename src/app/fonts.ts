@@ -1,8 +1,8 @@
 import localFont from 'next/font/local';
 
-export const hanken = localFont({
-  src: '../assets/fonts/hanken-grotesk-latin-wght-normal.woff2',
-  variable: '--font-hanken',
+export const inter = localFont({
+  src: '../assets/fonts/inter-latin-wght-normal.woff2',
+  variable: '--font-inter',
   weight: '100 900',
   display: 'swap',
 });

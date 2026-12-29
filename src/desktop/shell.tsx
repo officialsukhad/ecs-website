@@ -7,8 +7,10 @@ import { usePreferences } from '@/hooks/use-preferences';
 import { useViewport } from '@/hooks/use-viewport';
 import { AppView } from './app-view';
 import { DesktopContext, type Desktop } from './desktop-context';
+import { DesktopMenu } from './desktop-menu';
 import { Dock } from './dock';
 import { HomeScreen } from './home-screen';
+import { Launchpad } from './launchpad';
 import { MenuBar } from './menu-bar';
 import { desktopReducer, getActiveWindow, initialDesktop } from './reducer';
 import { parsePath, pathForState, titleFor } from './routes';
@@ -31,6 +33,7 @@ export function Shell({ initialApp, initialProject = null, initialView, resumeAv
     initialDesktop(initialApp, initialProject),
   );
   const [spotlightOpen, setSpotlightOpen] = useState(false);
+  const [launchpadOpen, setLaunchpadOpen] = useState(false);
   const [welcomeRun, setWelcomeRun] = useState(0);
   const [announcement, setAnnouncement] = useState('');
   const { motion } = usePreferences();
@@ -79,6 +82,7 @@ export function Shell({ initialApp, initialProject = null, initialView, resumeAv
   }, []);
 
   const openApp = useCallback<Desktop['openApp']>((id, options) => {
+    setLaunchpadOpen(false);
     dispatch({ type: 'open', id, project: options?.project });
     setAnnouncement(`${apps[id].name} opened`);
   }, []);
@@ -98,10 +102,12 @@ export function Shell({ initialApp, initialProject = null, initialView, resumeAv
       openApp,
       closeApp,
       openSpotlight: () => setSpotlightOpen(true),
+      launchpadOpen,
+      setLaunchpadOpen,
       replayWelcome: () => setWelcomeRun((run) => run + 1),
       resumeAvailable,
     }),
-    [state, activeId, openApp, closeApp, resumeAvailable],
+    [state, activeId, openApp, closeApp, launchpadOpen, resumeAvailable],
   );
 
   return (
@@ -126,7 +132,9 @@ export function Shell({ initialApp, initialProject = null, initialView, resumeAv
             ))}
           </AnimatePresence>
         </main>
+        <Launchpad />
         <Dock />
+        <DesktopMenu />
         <TabBar />
         <Spotlight open={spotlightOpen} onClose={() => setSpotlightOpen(false)} />
         <p role="status" className="sr-only">

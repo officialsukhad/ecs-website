@@ -1,78 +1,82 @@
-/* Colours are sampled from the two wallpapers. Lantern amber is reserved for things that are
-   lit: running apps, live status, the monogram. Lake blue handles selection, links and actions. */
+/* System palette. Blue is for selection, links and default buttons, and always carries white or
+   sits on a surface light enough to read. Orange marks notes and widgets' accents. */
 :root {
-  --ink: #17211f;
-  --ink-2: #44524f;
-  --ink-3: #5b6966;
-  --surface: #fbfcfc;
-  --surface-2: #f0f4f3;
-  --surface-3: #e3eae8;
-  --line: rgb(23 45 40 / 0.13);
-  --lake: #17627a;
-  --lake-soft: #d8e9ee;
-  --on-lake: #ffffff;
-  --lantern: #f0a030;
-  --lantern-ink: #7d4700;
-  --lantern-soft: #fdebcf;
-  --moss: #4c7a3a;
-  --moss-soft: #e0ecd8;
-  --danger: #ab2f24;
-  --focus: #0f6f8f;
+  --ink: #1d1d1f;
+  --ink-2: #4b4b50;
+  --ink-3: #66666b;
+  --surface: #ffffff;
+  --surface-2: #f5f5f7;
+  --surface-3: #e9e9ed;
+  --line: rgb(0 0 0 / 0.1);
+  --accent: #0069d9;
+  --on-accent: #ffffff;
+  --link: #0063cc;
+  --orange: #ff9500;
+  --orange-ink: #7a4100;
+  --orange-soft: #fff1dc;
+  --green: #1a7f37;
+  --green-soft: #ddf5e3;
+  --live: #28c840;
+  --danger: #c4231a;
+  --focus: #3a8ef6;
 
-  --glass: rgb(248 251 250 / 0.62);
-  --glass-strong: rgb(248 251 250 / 0.84);
-  --glass-edge: rgb(255 255 255 / 0.75);
-  --glass-line: rgb(23 45 40 / 0.14);
-  --on-sky: #14211f;
-  --on-sky-2: #2c3d3a;
-  --sky-high: #5f9fbb;
-  --sky-low: #d9cdbb;
-  --shadow: 24 34 30;
+  --glass: rgb(246 246 248 / 0.7);
+  --glass-strong: rgb(246 246 248 / 0.84);
+  --glass-edge: rgb(255 255 255 / 0.55);
+  --glass-line: rgb(0 0 0 / 0.22);
+  --sidebar: rgb(236 236 240 / 0.72);
+  --selected: rgb(0 0 0 / 0.1);
+  --control: #ffffff;
+  --on-sky: #ffffff;
+  --on-sky-2: #f0f2f7;
+  --sky-high: #0f4aa8;
+  --sky-low: #d08fd0;
+  --shadow: 0 0 0;
 
-  --term-bg: #10191c;
-  --term-ink: #d7e3e2;
-  --term-dim: #8fa3a4;
-  --term-accent: #f3b250;
-  --term-link: #7cc7de;
-  --term-ok: #9ccb84;
+  --term-bg: #1e1e20;
+  --term-ink: #f2f2f4;
+  --term-dim: #a5a5ab;
+  --term-accent: #ffd479;
+  --term-link: #7cc4ff;
+  --term-ok: #7ee08a;
 }
 
-/* Paper is always day. */
+/* Paper is always light. */
 @media screen {
   [data-theme='night'] {
-    --ink: #e7eeed;
-    --ink-2: #b3c2c2;
-    --ink-3: #93a5a6;
-    --surface: #142024;
-    --surface-2: #1b292e;
-    --surface-3: #26373d;
-    --line: rgb(200 228 232 / 0.13);
-    --lake: #7fcbe2;
-    --lake-soft: #1d3e4a;
-    --on-lake: #07222b;
-    --lantern: #f5ac42;
-    --lantern-ink: #f8c274;
-    --lantern-soft: #3d2e18;
-    --moss: #a3cf8c;
-    --moss-soft: #22361f;
-    --danger: #ff9a8c;
-    --focus: #8fd8ee;
+    --ink: #f5f5f7;
+    --ink-2: #c3c3c9;
+    --ink-3: #a4a4ab;
+    --surface: #1e1e20;
+    --surface-2: #29292c;
+    --surface-3: #39393d;
+    --line: rgb(255 255 255 / 0.12);
+    --accent: #0a6adf;
+    --link: #58acff;
+    --orange: #ff9f0a;
+    --orange-ink: #ffc56b;
+    --orange-soft: #3a2b14;
+    --green: #6fdc86;
+    --green-soft: #1d3a25;
+    --live: #32d74b;
+    --danger: #ff8a80;
 
-    --glass: rgb(18 32 38 / 0.6);
-    --glass-strong: rgb(18 32 38 / 0.86);
-    --glass-edge: rgb(210 238 244 / 0.2);
-    --glass-line: rgb(0 0 0 / 0.4);
-    --on-sky: #eef5f5;
-    --on-sky-2: #c3d3d6;
-    --sky-high: #121a33;
-    --sky-low: #2b566a;
-    --shadow: 0 6 10;
+    --glass: rgb(38 38 42 / 0.6);
+    --glass-strong: rgb(38 38 42 / 0.86);
+    --glass-edge: rgb(255 255 255 / 0.18);
+    --glass-line: rgb(0 0 0 / 0.6);
+    --sidebar: rgb(44 44 49 / 0.7);
+    --selected: rgb(255 255 255 / 0.14);
+    --control: #4c4c51;
+    --sky-high: #050a1c;
+    --sky-low: #2b1f55;
   }
 }
 
+/* A Mac uses its own system font. Inter is the closest open design for everyone else. */
 @theme inline {
-  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, 'SF Mono', Consolas, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter), system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, var(--font-jetbrains), monospace;
 
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
@@ -81,17 +85,41 @@
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
   --color-line: var(--line);
-  --color-lake: var(--lake);
-  --color-lake-soft: var(--lake-soft);
-  --color-on-lake: var(--on-lake);
-  --color-lantern: var(--lantern);
-  --color-lantern-ink: var(--lantern-ink);
-  --color-lantern-soft: var(--lantern-soft);
-  --color-moss: var(--moss);
-  --color-moss-soft: var(--moss-soft);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-link: var(--link);
+  --color-orange: var(--orange);
+  --color-orange-ink: var(--orange-ink);
+  --color-orange-soft: var(--orange-soft);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
+  --color-live: var(--live);
   --color-danger: var(--danger);
   --color-on-sky: var(--on-sky);
   --color-on-sky-2: var(--on-sky-2);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Desktop text runs at the compact sizes a desktop system uses. Phones keep the larger defaults. */
+@theme {
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+}
+
+@media (min-width: 768px) and (min-height: 500px) {
+  :root {
+    --text-xs: 0.6875rem;
+    --text-sm: 0.75rem;
+    --text-base: 0.875rem;
+    --text-lg: 0.9375rem;
+    --text-xl: 1.0625rem;
+    --text-2xl: 1.375rem;
+    --text-3xl: 1.75rem;
+  }
 }
