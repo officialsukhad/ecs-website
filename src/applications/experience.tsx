@@ -1,13 +1,15 @@
 'use client';
 
+import { Blocks, Briefcase, Code2, Server, type LucideIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { experience } from '@/content/experience';
 import { getProject } from '@/content/projects';
 import { AppLink } from '@/desktop/app-link';
-import { cn } from '@/lib/cn';
 
-/** Layers of ground, newest on top. Pick one to see what it was made of. */
+const icons: Record<string, LucideIcon> = { software: Code2, minecraft: Blocks, hosting: Server };
+
+/** Newest first. Pick a role to read about it. */
 export function Experience() {
   const [selected, setSelected] = useState(0);
   const id = useId();
@@ -24,61 +26,55 @@ export function Experience() {
   }
 
   return (
-    <div className="scroll-area flex h-full flex-col @3xl/window:flex-row">
+    <div className="split">
       <div
         ref={tabs}
         role="tablist"
         aria-label="Roles"
         aria-orientation="vertical"
-        className="sidebar flex-none p-4 @max-3xl/window:border-r-0 @max-3xl/window:border-b @max-3xl/window:border-line @3xl/window:w-72"
+        className="sidebar"
         onKeyDown={onKeyDown}
       >
-        {experience.map((item, index) => {
-          const current = index === selected;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              id={`${id}-tab-${item.id}`}
-              aria-selected={current}
-              aria-controls={`${id}-panel`}
-              tabIndex={current ? 0 : -1}
-              className="group relative flex w-full gap-4 pb-6 text-left last:pb-1"
-              onClick={() => setSelected(index)}
-            >
-              {index < experience.length - 1 ? (
-                <span className="absolute top-7 bottom-0 left-[11px] w-0.5 bg-line" aria-hidden="true" />
-              ) : null}
-              <span
-                className={cn(
-                  'relative mt-0.5 grid size-6 flex-none place-items-center rounded-lg border-2 transition-colors',
-                  current ? 'border-lake bg-lake' : 'border-ink-3 bg-surface group-hover:border-lake',
-                )}
-                aria-hidden="true"
+        <div className="sidebar-list compact:!flex-col">
+          <span className="sidebar-heading" aria-hidden="true">
+            Roles
+          </span>
+          {experience.map((item, index) => {
+            const current = index === selected;
+            const Icon = icons[item.id] ?? Briefcase;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                id={`${id}-tab-${item.id}`}
+                aria-selected={current}
+                aria-controls={`${id}-panel`}
+                tabIndex={current ? 0 : -1}
+                className="sidebar-item !items-start !py-1.5 !whitespace-normal"
+                onClick={() => setSelected(index)}
               >
-                {index === 0 ? <span className="running-dot" /> : null}
-              </span>
-              <span>
-                <span className={cn('block leading-snug font-semibold', current && 'text-lake')}>
-                  {item.title}
+                <Icon size={16} className="mt-0.5" aria-hidden="true" />
+                <span>
+                  <span className="block leading-snug font-medium">{item.title}</span>
+                  <span className="block text-xs text-ink-2">{item.period}</span>
                 </span>
-                <span className="mt-0.5 block text-sm text-ink-2">{item.period}</span>
-              </span>
-            </button>
-          );
-        })}
+              </button>
+            );
+          })}
+        </div>
       </div>
       <div
         id={`${id}-panel`}
         role="tabpanel"
         aria-labelledby={`${id}-tab-${role.id}`}
         tabIndex={0}
-        className="flex-1 p-6 -outline-offset-2 @3xl/window:overflow-y-auto @3xl/window:p-8"
+        className="pane -outline-offset-2"
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={role.id}
+            className="scroll-area h-full px-5 pt-1 pb-8 compact:pt-5"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: 0.08 } }}
@@ -93,7 +89,7 @@ export function Experience() {
             <ul className="mt-3 grid max-w-[62ch] gap-2.5">
               {role.responsibilities.map((item) => (
                 <li key={item} className="flex gap-3">
-                  <span className="mt-2.5 h-0.5 w-3 flex-none rounded-full bg-lake" aria-hidden="true" />
+                  <span className="mt-[7px] size-1.5 flex-none rounded-full bg-accent" aria-hidden="true" />
                   {item}
                 </li>
               ))}

@@ -11,6 +11,8 @@ export interface Desktop {
   openApp: (id: AppId, options?: { project?: string | null }) => void;
   closeApp: (id: AppId) => void;
   openSpotlight: () => void;
+  launchpadOpen: boolean;
+  setLaunchpadOpen: (open: boolean) => void;
   replayWelcome: () => void;
   /** Whether a resume PDF was present when the site was built. */
   resumeAvailable: boolean;

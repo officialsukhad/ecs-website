@@ -16,7 +16,7 @@
 
 @layer base {
   html {
-    background: var(--sky-low);
+    background: var(--sky-high);
     color: var(--ink);
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
@@ -29,17 +29,24 @@
   }
 
   body {
-    font-size: 0.9375rem;
-    line-height: 1.55;
+    font-size: 1rem;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (min-width: 768px) and (min-height: 500px) {
+    body {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
   }
 
   h1,
   h2,
   h3,
   h4 {
-    letter-spacing: -0.018em;
+    letter-spacing: -0.014em;
     line-height: 1.2;
     text-wrap: balance;
   }
@@ -54,12 +61,12 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
+    outline: 3px solid color-mix(in srgb, var(--focus) 75%, transparent);
+    outline-offset: 1px;
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--lantern) 45%, transparent);
+    background: color-mix(in oklab, var(--accent) 32%, transparent);
   }
 }
 

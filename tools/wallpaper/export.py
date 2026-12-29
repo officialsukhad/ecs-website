@@ -38,11 +38,11 @@ def main():
             graded = grade(Image.open(source), mood)
             for name, width in LANDSCAPE:
                 size = (width, round(graded.height * width / graded.width))
-                graded.resize(size, Image.Resampling.LANCZOS).save(args.out / f"{mood}-{name}.avif", quality=58, speed=4)
+                graded.resize(size, Image.Resampling.LANCZOS).save(args.out / f"terraces-{mood}-{name}.avif", quality=58, speed=4)
         source = args.renders / f"{mood}-portrait.png"
         if source.exists():
             graded = grade(Image.open(source), mood)
-            graded.save(args.out / f"{mood}-portrait.avif", quality=52, speed=4)
+            graded.save(args.out / f"terraces-{mood}-portrait.avif", quality=52, speed=4)
 
 
 if __name__ == "__main__":

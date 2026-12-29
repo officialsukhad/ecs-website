@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
+const ENABLED_ITEMS = '[role^="menuitem"]:not([aria-disabled="true"])';
+
 export type MenuEntry =
   | 'separator'
   | {
@@ -30,6 +32,71 @@ interface MenuProps {
   className?: string;
 }
 
+/** The rows of a menu. `onChoose` runs before the chosen entry's own action. */
+export function MenuItems({ entries, onChoose }: { entries: MenuEntry[]; onChoose: () => void }) {
+  return entries.map((entry, index) => {
+    if (entry === 'separator')
+      return <div key={index} role="separator" className="mx-2.5 my-[5px] h-px bg-line" />;
+    const content = (
+      <>
+        <span className="w-4 text-center" aria-hidden="true">
+          {entry.checked ? '✓' : ''}
+        </span>
+        <span className="flex-1">{entry.label}</span>
+        {entry.hint ? <span className="pl-6 opacity-70">{entry.hint}</span> : null}
+      </>
+    );
+    const shared = {
+      tabIndex: -1,
+      role: entry.checked === undefined ? 'menuitem' : 'menuitemradio',
+      'aria-checked': entry.checked,
+      'aria-disabled': entry.disabled || undefined,
+      className:
+        'flex w-full items-center min-h-6 rounded-[5px] pr-2.5 pl-1 text-left outline-none focus:bg-accent focus:text-on-accent aria-disabled:opacity-45',
+      onPointerMove: (event: React.PointerEvent<HTMLElement>) => {
+        if (!entry.disabled && document.activeElement !== event.currentTarget) event.currentTarget.focus();
+      },
+      onClick: () => {
+        if (entry.disabled) return;
+        onChoose();
+        entry.onSelect?.();
+      },
+    };
+    return entry.href ? (
+      <a
+        key={entry.label}
+        {...shared}
+        href={entry.href}
+        {...(entry.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        {content}
+      </a>
+    ) : (
+      <button key={entry.label} type="button" {...shared}>
+        {content}
+      </button>
+    );
+  });
+}
+
+/** Arrow keys, Home, End and typing a letter, shared by every menu. Returns whether the key was used. */
+export function moveInMenu(event: KeyboardEvent, menu: HTMLElement | null): boolean {
+  const items = [...(menu?.querySelectorAll<HTMLElement>(ENABLED_ITEMS) ?? [])];
+  const index = items.indexOf(document.activeElement as HTMLElement);
+  const move = (next: number) => items.at(next % items.length)?.focus();
+  if (event.key === 'ArrowDown') move(index + 1);
+  else if (event.key === 'ArrowUp') move(index <= 0 ? -1 : index - 1);
+  else if (event.key === 'Home') move(0);
+  else if (event.key === 'End') move(-1);
+  else if (/^[a-z]$/i.test(event.key) && !event.ctrlKey && !event.metaKey) {
+    const key = event.key.toLowerCase();
+    [...items.slice(index + 1), ...items]
+      .find((item) => item.textContent?.trim().toLowerCase().startsWith(key))
+      ?.focus();
+  } else return false;
+  return true;
+}
+
 /** A menu button that follows the ARIA menu pattern: arrow keys, Home, End, Escape and typing a letter. */
 export function Menu({
   label,
@@ -49,7 +116,7 @@ export function Menu({
 
   useEffect(() => {
     if (!open) return;
-    list.current?.querySelector<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])')?.focus();
+    list.current?.querySelector<HTMLElement>(ENABLED_ITEMS)?.focus();
     const onPointerDown = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) onOpenChange(false);
     };
@@ -58,17 +125,9 @@ export function Menu({
   }, [open, onOpenChange]);
 
   function onKeyDown(event: KeyboardEvent) {
-    const items = [
-      ...(list.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])') ??
-        []),
-    ];
-    const index = items.indexOf(document.activeElement as HTMLElement);
-    const move = (next: number) => items.at(next % items.length)?.focus();
-    if (event.key === 'ArrowDown') move(index + 1);
-    else if (event.key === 'ArrowUp') move(index <= 0 ? -1 : index - 1);
-    else if (event.key === 'Home') move(0);
-    else if (event.key === 'End') move(-1);
-    else if (event.key === 'ArrowRight' && onStep) onStep(1);
+    if (moveInMenu(event, list.current)) {
+      // Handled.
+    } else if (event.key === 'ArrowRight' && onStep) onStep(1);
     else if (event.key === 'ArrowLeft' && onStep) onStep(-1);
     else if (event.key === 'Escape') {
       onOpenChange(false);
@@ -76,11 +135,6 @@ export function Menu({
     } else if (event.key === 'Tab') {
       onOpenChange(false);
       return;
-    } else if (/^[a-z]$/i.test(event.key) && !event.ctrlKey && !event.metaKey) {
-      const key = event.key.toLowerCase();
-      [...items.slice(index + 1), ...items]
-        .find((item) => item.textContent?.trim().toLowerCase().startsWith(key))
-        ?.focus();
     } else return;
     event.preventDefault();
   }
@@ -95,7 +149,7 @@ export function Menu({
         aria-controls={open ? id : undefined}
         aria-label={typeof label === 'string' ? undefined : name}
         className={cn(
-          'flex h-full items-center rounded-md px-2.5 transition-colors hover:bg-ink/8 aria-expanded:bg-ink/12',
+          'flex h-full items-center rounded-md px-2.5 transition-colors aria-expanded:bg-white/22 hover:bg-white/12',
           className,
         )}
         onClick={() => onOpenChange(!open)}
@@ -117,61 +171,23 @@ export function Menu({
             role="menu"
             aria-label={name}
             className={cn(
-              'glass glass-strong absolute top-[calc(100%+4px)] min-w-60 rounded-xl p-1.5 text-sm',
+              'menu glass glass-strong absolute top-[calc(100%+1px)]',
               align === 'right' ? 'right-0' : 'left-0',
             )}
             onKeyDown={onKeyDown}
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.12 }}
+            transition={{ duration: 0.16 }}
           >
-            {entries.map((entry, index) => {
-              if (entry === 'separator')
-                return <div key={index} role="separator" className="mx-2 my-1.5 h-px bg-line" />;
-              const content = (
-                <>
-                  <span className="w-4 text-center" aria-hidden="true">
-                    {entry.checked ? '✓' : ''}
-                  </span>
-                  <span className="flex-1">{entry.label}</span>
-                  {entry.hint ? <span className="pl-6 opacity-70">{entry.hint}</span> : null}
-                </>
-              );
-              const shared = {
-                tabIndex: -1,
-                role: entry.checked === undefined ? 'menuitem' : 'menuitemradio',
-                'aria-checked': entry.checked,
-                'aria-disabled': entry.disabled || undefined,
-                className:
-                  'flex w-full items-center rounded-lg py-1.5 pr-3 pl-1 text-left outline-none focus:bg-lake focus:text-on-lake aria-disabled:opacity-50',
-                onPointerMove: (event: React.PointerEvent<HTMLElement>) => {
-                  if (!entry.disabled && document.activeElement !== event.currentTarget)
-                    event.currentTarget.focus();
-                },
-                onClick: () => {
-                  if (entry.disabled) return;
-                  onOpenChange(false);
-                  // Return focus first, so an action that opens a window can take it from here.
-                  button.current?.focus();
-                  entry.onSelect?.();
-                },
-              };
-              return entry.href ? (
-                <a
-                  key={entry.label}
-                  {...shared}
-                  href={entry.href}
-                  {...(entry.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                >
-                  {content}
-                </a>
-              ) : (
-                <button key={entry.label} type="button" {...shared}>
-                  {content}
-                </button>
-              );
-            })}
+            <MenuItems
+              entries={entries}
+              onChoose={() => {
+                onOpenChange(false);
+                // Return focus first, so an action that opens a window can take it from here.
+                button.current?.focus();
+              }}
+            />
           </motion.div>
         ) : null}
       </AnimatePresence>

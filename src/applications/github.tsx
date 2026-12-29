@@ -50,7 +50,7 @@ function Summary({ data }: { data: GitHubOverview }) {
   const stars = data.repositories.reduce((sum, repository) => sum + repository.stars, 0);
   return (
     <div className="space-y-7">
-      <dl className="flex gap-8 @3xl/window:block @3xl/window:space-y-3">
+      <dl className="flex gap-8 @min-[44rem]/window:block @min-[44rem]/window:space-y-3">
         <div>
           <dt className="text-sm text-ink-2">Public repositories</dt>
           <dd className="text-2xl font-bold tabular-nums">{data.repositories.length}</dd>
@@ -73,7 +73,7 @@ function Summary({ data }: { data: GitHubOverview }) {
             />
           ))}
         </div>
-        <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm @3xl/window:grid-cols-1">
+        <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm @min-[44rem]/window:grid-cols-1">
           {languages.map(([name, count]) => (
             <li key={name} className="flex justify-between">
               <Language name={name} />
@@ -107,7 +107,11 @@ function Summary({ data }: { data: GitHubOverview }) {
 
 function Loading() {
   return (
-    <div role="status" aria-label="Loading repositories" className="grid gap-3 p-5">
+    <div
+      role="status"
+      aria-label="Loading repositories"
+      className="grid gap-3 p-5 pt-[calc(var(--toolbar-h)+4px)] compact:pt-5"
+    >
       {Array.from({ length: 5 }, (_, i) => (
         <div key={i} className="grid gap-2 rounded-xl p-4 shadow-[0_0_0_1px_var(--line)]">
           <Skeleton className="h-5 w-40" />
@@ -158,17 +162,19 @@ export function GitHub() {
     .sort(sorters[sort]);
 
   return (
-    <div className="scroll-area flex h-full flex-col @3xl/window:flex-row">
-      <aside className="sidebar flex-none p-5 @max-3xl/window:border-r-0 @max-3xl/window:border-b @max-3xl/window:border-line @3xl/window:w-60 @3xl/window:overflow-y-auto">
-        <a href={site.github} target="_blank" rel="noopener noreferrer" className="button mb-6 w-full">
-          <GitHubMark className="size-[18px]" />
-          {site.handle}
-          <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
-        <Summary data={data} />
+    <div className="split">
+      <aside className="sidebar">
+        <div className="px-4 pt-1 pb-5 compact:pt-4">
+          <a href={site.github} target="_blank" rel="noopener noreferrer" className="button mb-5 w-full">
+            <GitHubMark className="size-4" />
+            {site.handle}
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+          <Summary data={data} />
+        </div>
       </aside>
-      <div className="flex-1 @3xl/window:overflow-y-auto">
-        <div className="sticky top-0 z-[1] flex gap-2.5 border-b border-line bg-surface p-3">
+      <div className="pane scroll-area">
+        <div className="sticky top-0 z-[1] flex gap-2.5 border-b border-line bg-surface px-4 pt-1 pb-3 compact:pt-3">
           <label className="relative flex-1">
             <span className="sr-only">Search repositories</span>
             <Search
@@ -198,29 +204,26 @@ export function GitHub() {
           </label>
         </div>
         {data.source !== 'live' ? (
-          <p className="mx-5 mt-5 rounded-xl bg-lantern-soft px-4 py-3 text-sm text-lantern-ink">
+          <p className="mx-4 mt-4 rounded-lg bg-orange-soft px-4 py-3 text-sm text-orange-ink">
             GitHub isn’t answering right now, so this is a saved copy from{' '}
             {dateFormat.format(new Date(data.fetchedAt))}.
           </p>
         ) : null}
-        <ul className="grid gap-3 p-5">
+        <ul className="group-box m-4">
           {visible.map((repository) => (
-            <li
-              key={repository.name}
-              className="relative rounded-xl bg-surface p-4 shadow-[0_0_0_1px_var(--line)] transition-shadow hover:shadow-[0_0_0_1px_var(--line),0_6px_18px_rgb(var(--shadow)/0.12)]"
-            >
+            <li key={repository.name} className="relative px-4 py-3 hover:bg-ink/4">
               <h3 className="font-semibold break-words">
                 <a
                   href={repository.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-lake after:absolute after:inset-0 after:rounded-xl"
+                  className="text-link after:absolute after:inset-0"
                 >
                   {repository.name}
                 </a>
               </h3>
               {repository.description ? <p className="mt-1 text-ink-2">{repository.description}</p> : null}
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink-2">
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink-2">
                 {repository.language ? <Language name={repository.language} /> : null}
                 {repository.stars ? (
                   <span className="flex items-center gap-1">

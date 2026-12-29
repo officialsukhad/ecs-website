@@ -4,7 +4,7 @@ import { site } from '@/config/site';
 import { preferencesScript } from '@/hooks/preferences-script';
 import { shareImage } from '@/lib/page-metadata';
 import '@/styles/globals.css';
-import { hanken, jetbrains } from './fonts';
+import { inter, jetbrains } from './fonts';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -36,8 +36,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#7fb0c4' },
-    { media: '(prefers-color-scheme: dark)', color: '#121a33' },
+    { media: '(prefers-color-scheme: light)', color: '#0f4aa8' },
+    { media: '(prefers-color-scheme: dark)', color: '#050a1c' },
   ],
 };
 
@@ -80,7 +80,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-theme="day"
-      className={`${hanken.variable} ${jetbrains.variable}`}
+      className={`${inter.variable} ${jetbrains.variable}`}
       suppressHydrationWarning
     >
       <head>

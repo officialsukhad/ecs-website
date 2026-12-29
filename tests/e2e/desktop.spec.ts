@@ -184,7 +184,8 @@ test('search can be reopened while it is still closing', async ({ page }) => {
 
 test('the theme choice survives a reload', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Switch to night' }).click();
+  await page.getByRole('button', { name: 'Control Center' }).click();
+  await page.getByRole('switch', { name: 'Dark Mode' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
@@ -206,4 +207,37 @@ test('the terminal opens apps, remembers history and completes', async ({ page }
   await prompt.press('Enter');
   await expect(appWindow(page, 'Skills')).toBeVisible();
   await expect(page).toHaveURL('/skills');
+});
+
+test('Launchpad finds and opens an app, and closes with Escape', async ({ page }) => {
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: 'Launchpad' });
+  const launchpad = page.getByRole('dialog', { name: 'Launchpad' });
+  await toggle.click();
+  await expect(launchpad.getByRole('link')).toHaveCount(9);
+  await page.keyboard.press('Escape');
+  await expect(launchpad).toHaveCount(0);
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await page.getByRole('textbox', { name: 'Search apps' }).fill('ter');
+  await page.keyboard.press('Enter');
+  await expect(launchpad).toHaveCount(0);
+  await expect(appWindow(page, 'Terminal')).toBeVisible();
+});
+
+test('a right click on the desktop changes the wallpaper, and it is remembered', async ({ page }) => {
+  await page.goto('/');
+  await page.mouse.click(700, 300, { button: 'right' });
+  await page.getByRole('menuitem', { name: 'Change Wallpaper' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-wallpaper', 'terraces');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-wallpaper', 'terraces');
+});
+
+test('a project keeps the sidebar, and its toolbar button goes back', async ({ page }) => {
+  await page.goto('/projects/safezone');
+  await expect(page.getByRole('button', { name: /^Python/ })).toBeVisible();
+  await page.getByRole('button', { name: 'All projects', exact: true }).click();
+  await expect(page).toHaveURL('/projects');
 });

@@ -176,7 +176,7 @@ export const projects: Project[] = [
     name: 'This website',
     tagline: 'A desktop environment for the browser, packaged as a container.',
     description:
-      'The site you are using. It has its own window manager, terminal and icon set, and the wallpaper was rendered by a small path tracer that lives in the repository.',
+      'The site you are using. It has its own window manager, terminal and icon set, and both wallpapers are drawn by small programs that live in the repository.',
     category: 'web',
     technologies: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Motion', 'Docker', 'Playwright'],
     highlights: [

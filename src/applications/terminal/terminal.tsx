@@ -23,10 +23,7 @@ const tones: Record<Tone, string> = {
 
 const greeting: Entry = {
   id: 0,
-  lines: [
-    [{ text: 'Welcome. ' }, { text: 'Type a command, or pick one below to start.', tone: 'dim' }],
-    [{ text: 'Run ' }, { text: 'help', tone: 'accent' }, { text: ' to see everything.' }],
-  ],
+  lines: [[{ text: 'Type ' }, { text: 'help', tone: 'accent' }, { text: ' to see every command.' }]],
 };
 
 const quickCommands = ['help', 'about', 'projects', 'skills', 'github', 'status', 'contact', 'clear'];
@@ -64,9 +61,8 @@ function Output({ line }: { line: Line }) {
 
 function Prompt() {
   return (
-    <span className="flex-none text-[var(--term-ok)]">
-      visitor<span className="text-[var(--term-dim)]">@sukhad</span>{' '}
-      <span className="text-[var(--term-accent)]">❯</span>
+    <span className="flex-none">
+      visitor@sukhad <span className="text-[var(--term-link)]">~</span> %
     </span>
   );
 }
@@ -142,20 +138,20 @@ export function Terminal() {
   }
 
   return (
-    <div className="flex h-full flex-col bg-[var(--term-bg)] font-mono text-sm leading-[1.6] text-[var(--term-ink)]">
+    <div className="flex h-full flex-col bg-[var(--term-bg)] font-mono desk:text-[0.8125rem] text-sm leading-[1.5] text-[var(--term-ink)]">
       <div
         ref={screen}
-        className="scroll-area flex-1 p-4 [scrollbar-color:#4b6065_transparent]"
+        className="scroll-area flex-1 px-3 py-2 [scrollbar-color:#4b6065_transparent]"
         onClick={() => {
           // Clicking anywhere focuses the prompt, unless text is being selected.
           if (!window.getSelection()?.toString()) input.current?.focus({ preventScroll: true });
         }}
       >
-        <div role="log" aria-label="Terminal output" className="space-y-3">
+        <div role="log" aria-label="Terminal output" className="space-y-1">
           {entries.map((entry) => (
             <div key={entry.id}>
               {entry.input === undefined ? null : (
-                <div className="flex gap-2.5">
+                <div className="flex gap-2">
                   <Prompt />
                   <span className="min-w-0 break-all">{entry.input}</span>
                 </div>
@@ -167,7 +163,7 @@ export function Terminal() {
           ))}
         </div>
         <form
-          className="mt-3 flex items-center gap-2.5"
+          className="mt-1 flex items-center gap-2"
           onSubmit={(event) => {
             event.preventDefault();
             void submit(value);
@@ -186,14 +182,14 @@ export function Terminal() {
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="go"
-            className="min-w-0 flex-1 bg-transparent text-base caret-[var(--term-accent)] outline-none desk:text-sm"
+            className="min-w-0 flex-1 bg-transparent text-base caret-[var(--term-ink)] outline-none desk:text-[0.8125rem]"
           />
         </form>
       </div>
       <div
         role="group"
         aria-label="Quick commands"
-        className="flex flex-none gap-2 overflow-x-auto border-t border-white/10 p-2.5 [scrollbar-width:none]"
+        className="hidden flex-none gap-2 overflow-x-auto compact:flex border-t border-white/10 p-2.5 [scrollbar-width:none]"
       >
         {quickCommands.map((command) => (
           <button
@@ -201,7 +197,7 @@ export function Terminal() {
             type="button"
             disabled={busy}
             className={cn(
-              'h-8 flex-none rounded-lg bg-white/8 px-3 transition-colors hover:bg-white/16 compact:h-11 compact:px-4',
+              'h-11 flex-none rounded-lg bg-white/8 px-4 transition-colors hover:bg-white/16',
               'outline-[var(--term-accent)]',
             )}
             onClick={() => void submit(command)}
